@@ -978,32 +978,23 @@ public class ComposeMessageView extends LinearLayout
         // Update the send message button. Self icon uri might be null if self participant data
         // and/or conversation metadata hasn't been loaded by the host.
         final Uri selfSendButtonUri = getSelfSendButtonIconUri();
-        int sendWidgetMode = SEND_WIDGET_MODE_SELF_AVATAR;
-        if (selfSendButtonUri != null) {
-            if (hasWorkingDraft && isDataLoadedForMessageSend()) {
-                UiUtils.revealOrHideViewWithAnimation(mSendButton, VISIBLE, null);
-                if (isOverriddenAvatarAGroup()) {
-                    // If the host has overriden the avatar to show a group avatar where the
-                    // send button sits, we have to hide the group avatar because it can be larger
-                    // than the send button and pieces of the avatar will stick out from behind
-                    // the send button.
-                    UiUtils.revealOrHideViewWithAnimation(mSelfSendIcon, GONE, null);
-                }
-                mMmsIndicator.setVisibility(draftMessageData.getIsMms() ? VISIBLE : INVISIBLE);
-                sendWidgetMode = SEND_WIDGET_MODE_SEND_BUTTON;
-            } else {
-                mSelfSendIcon.setImageResourceUri(selfSendButtonUri);
-                if (isOverriddenAvatarAGroup()) {
-                    UiUtils.revealOrHideViewWithAnimation(mSelfSendIcon, VISIBLE, null);
-                }
-                UiUtils.revealOrHideViewWithAnimation(mSendButton, GONE, null);
-                mMmsIndicator.setVisibility(INVISIBLE);
-                if (shouldShowSimSelector(mConversationDataModel.getData())) {
-                    sendWidgetMode = SEND_WIDGET_MODE_SIM_SELECTOR;
-                }
-            }
+        int sendWidgetMode = SEND_WIDGET_MODE_SEND_BUTTON;
+        // ZeroOne Messages 2.0: keep the Monet circular Send button visible (SIM switching is
+        // handled by the dedicated left SIM pill, avoiding the legacy teal SimIconView circle).
+        if (mSelfSendIcon != null) {
+            mSelfSendIcon.setVisibility(GONE);
+        }
+        if (selfSendButtonUri != null && hasWorkingDraft && isDataLoadedForMessageSend()) {
+            mSendButton.setVisibility(VISIBLE);
+            mSendButton.setEnabled(true);
+            mSendButton.setAlpha(1.0f);
+            mMmsIndicator.setVisibility(draftMessageData.getIsMms() ? VISIBLE : INVISIBLE);
+            sendWidgetMode = SEND_WIDGET_MODE_SEND_BUTTON;
         } else {
-            mSelfSendIcon.setImageResourceUri(null);
+            mSendButton.setVisibility(VISIBLE);
+            mSendButton.setEnabled(false);
+            mSendButton.setAlpha(0.42f);
+            mMmsIndicator.setVisibility(INVISIBLE);
         }
 
         if (mSendWidgetMode != sendWidgetMode || sendWidgetMode == SEND_WIDGET_MODE_SIM_SELECTOR) {

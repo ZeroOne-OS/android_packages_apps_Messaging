@@ -40,6 +40,7 @@ import android.view.accessibility.AccessibilityManager;
 import android.widget.AbsListView;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -354,6 +355,11 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                 searchPill.setBackground(
                         ZeroOneMessagingStyleEngine.createSearchPillBackground(ctx));
                 searchPill.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3.5f : 0f));
+            }
+            ImageView searchIcon = rootView.findViewById(R.id.zo_msg_search_icon);
+            if (searchIcon != null) {
+                searchIcon.setImageTintList(
+                        ColorStateList.valueOf(ZeroOneMessagingStyleEngine.getTextSecondary(ctx)));
             }
 
             EditText searchInput = rootView.findViewById(R.id.zo_msg_search_input);

@@ -30,6 +30,7 @@ import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -112,6 +113,7 @@ import com.android.messaging.util.UriUtil;
 import com.android.messaging.zeroone.ZeroOneDirectChatHelper;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs.StarredMessage;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -1591,9 +1593,15 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
     }
 
     private void updateActionAndStatusBarColor(final ActionBar actionBar) {
-        final int themeColor = ConversationDrawables.get().getConversationThemeColor();
-        actionBar.setBackgroundDrawable(new ColorDrawable(themeColor));
-        UiUtils.setStatusBarColor(getActivity(), themeColor);
+        final Context ctx = getActivity();
+        final int canvasColor = ctx != null
+                ? ZeroOneMessagingStyleEngine.getCanvasColor(ctx)
+                : ConversationDrawables.get().getConversationThemeColor();
+        actionBar.setBackgroundDrawable(new ColorDrawable(canvasColor));
+        actionBar.setElevation(0f);
+        if (ctx != null) {
+            UiUtils.setStatusBarColor(getActivity(), canvasColor);
+        }
     }
 
     public void updateActionBar(final ActionBar actionBar) {
@@ -1615,6 +1623,12 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             }
 
             final TextView conversationNameView = customView.findViewById(R.id.conversation_title);
+            if (getActivity() != null && conversationNameView != null) {
+                conversationNameView.setTextColor(
+                        ZeroOneMessagingStyleEngine.getTextPrimary(getActivity()));
+                conversationNameView.setTypeface(null, Typeface.BOLD);
+                conversationNameView.setTextSize(19f);
+            }
             final String conversationName = getConversationName();
             if (!TextUtils.isEmpty(conversationName)) {
                 // RTL : To format conversation title if it happens to be phone numbers.

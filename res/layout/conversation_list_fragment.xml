@@ -104,6 +104,14 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="10dp">
 
+                <ImageView
+                    android:id="@+id/zo_msg_search_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_zo_search" />
+
                 <EditText
                     android:id="@+id/zo_msg_search_input"
                     android:layout_width="0dp"
@@ -291,6 +299,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="@string/start_chat"
+        android:textAllCaps="false"
         android:forceDarkAllowed="false"
         android:textColor="@color/fab_fg_color"
         app:backgroundTint="@color/fab_color"
