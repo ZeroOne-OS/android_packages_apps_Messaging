@@ -127,6 +127,21 @@
                 android:visibility="gone"
                 android:importantForAccessibility="no" />
 
+            <!-- ZeroOne 1-Tap Copy OTP Chip inside incoming OTP bubbles -->
+            <TextView
+                android:id="@+id/zo_bubble_otp_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <com.android.messaging.ui.LineWrapLayout
                 android:id="@+id/message_metadata"
                 android:orientation="horizontal"

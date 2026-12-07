@@ -20,12 +20,17 @@ package com.android.messaging.ui.appsettings;
 import static com.android.messaging.util.ChangeDefaultSmsAppHelper.REQUEST_SET_DEFAULT_SMS_APP;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -44,6 +49,9 @@ import com.android.messaging.ui.UIIntents;
 import com.android.messaging.util.BuglePrefs;
 import com.android.messaging.util.ChangeDefaultSmsAppHelper;
 import com.android.messaging.util.PhoneUtils;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+
+import java.util.List;
 
 public class ApplicationSettingsActivity extends BugleActionBarActivity {
 
@@ -130,6 +138,85 @@ public class ApplicationSettingsActivity extends BugleActionBarActivity {
                 // the parent SettingsActivity.
                 getPreferenceScreen().removePreference(advancedScreen);
             }
+
+            bindZeroOneSettings();
+        }
+
+        private void bindZeroOneSettings() {
+            Preference quickRepliesPref = findPreference("zo_msg_quick_replies_edit");
+            if (quickRepliesPref != null) {
+                quickRepliesPref.setOnPreferenceClickListener(p -> {
+                    showQuickRepliesDialog();
+                    return true;
+                });
+            }
+
+            Preference spamKeywordsPref = findPreference("zo_msg_spam_keywords_edit");
+            if (spamKeywordsPref != null) {
+                updateSpamKeywordsSummary(spamKeywordsPref);
+                spamKeywordsPref.setOnPreferenceClickListener(p -> {
+                    showSpamKeywordsDialog(spamKeywordsPref);
+                    return true;
+                });
+            }
+        }
+
+        private void updateSpamKeywordsSummary(@NonNull Preference pref) {
+            Context ctx = requireContext();
+            List<String> keywords = ZeroOneMessagingPrefs.getSpamKeywords(ctx);
+            if (keywords.isEmpty()) {
+                pref.setSummary(R.string.zo_msg_spam_keywords_empty);
+            } else {
+                pref.setSummary(getString(R.string.zo_msg_spam_keywords_summary, keywords.size()));
+            }
+        }
+
+        private void showQuickRepliesDialog() {
+            Context ctx = requireContext();
+            EditText input = new EditText(ctx);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            input.setMinLines(3);
+            input.setHint(R.string.zo_msg_quick_replies_edit_hint);
+            input.setText(TextUtils.join("\n", ZeroOneMessagingPrefs.getQuickReplies(ctx)));
+
+            int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+            FrameLayout container = new FrameLayout(ctx);
+            container.setPadding(pad, pad / 2, pad, pad / 2);
+            container.addView(input);
+
+            new AlertDialog.Builder(ctx)
+                    .setTitle(R.string.zo_msg_quick_replies_edit_title)
+                    .setView(container)
+                    .setPositiveButton(R.string.zo_msg_save, (d, w) ->
+                            ZeroOneMessagingPrefs.setQuickReplies(ctx, input.getText().toString()))
+                    .setNeutralButton(R.string.zo_msg_reset, (d, w) ->
+                            ZeroOneMessagingPrefs.setQuickReplies(ctx, null))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void showSpamKeywordsDialog(@NonNull Preference pref) {
+            Context ctx = requireContext();
+            EditText input = new EditText(ctx);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            input.setMinLines(3);
+            input.setHint(R.string.zo_msg_spam_keywords_hint);
+            input.setText(TextUtils.join(", ", ZeroOneMessagingPrefs.getSpamKeywords(ctx)));
+
+            int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+            FrameLayout container = new FrameLayout(ctx);
+            container.setPadding(pad, pad / 2, pad, pad / 2);
+            container.addView(input);
+
+            new AlertDialog.Builder(ctx)
+                    .setTitle(R.string.zo_msg_spam_keywords_title)
+                    .setView(container)
+                    .setPositiveButton(R.string.zo_msg_save, (d, w) -> {
+                        ZeroOneMessagingPrefs.setSpamKeywords(ctx, input.getText().toString());
+                        updateSpamKeywordsSummary(pref);
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
         }
 
         @Override

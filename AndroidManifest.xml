@@ -371,6 +371,14 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".zeroone.ZeroOneCopyOtpReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.android.messaging.zeroone.ACTION_COPY_OTP" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".datamodel.NoConfirmationSmsSendService"
             android:exported="true"

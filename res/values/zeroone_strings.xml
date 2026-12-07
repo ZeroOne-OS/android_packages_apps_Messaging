@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- ZeroOne Messages 2.0 Header & Visual Style -->
+    <string name="zo_msg_header_title">Messages</string>
+    <string name="zo_msg_search_hint">Search messages, OTPs, numbers…</string>
+    <string name="zo_msg_style_pill_expressive">✦ M3</string>
+    <string name="zo_msg_style_pill_soft_depth">◈ Soft</string>
+    <string name="zo_msg_style_switched_expressive">Switched to Material 3 Expressive</string>
+    <string name="zo_msg_style_switched_soft_depth">Switched to Soft Depth UI</string>
+
+    <!-- Smart Category Filter Chips -->
+    <string name="zo_msg_filter_all">All</string>
+    <string name="zo_msg_filter_unread">Unread</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Personal</string>
+    <string name="zo_msg_filter_spam">Spam</string>
+
+    <!-- OTP & Smart Badges -->
+    <string name="zo_msg_copy_otp_action">Copy %1$s</string>
+    <string name="zo_msg_copy_otp_chip">Copy OTP · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s copied to clipboard</string>
+    <string name="zo_msg_spam_badge">Spam</string>
+    <string name="zo_msg_pin_badge">Pinned</string>
+    <string name="zo_msg_pinned">Conversation pinned</string>
+    <string name="zo_msg_unpinned">Conversation unpinned</string>
+    <string name="zo_msg_action_pin">Pin conversation</string>
+    <string name="zo_msg_action_unpin">Unpin conversation</string>
+
+    <!-- Settings -->
+    <string name="zo_msg_cat_appearance">ZeroOne visual style</string>
+    <string name="zo_msg_ui_style_title">Messages visual style</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string-array name="zo_msg_ui_style_values" translatable="false">
+        <item>expressive</item>
+        <item>soft_depth</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED pure black</string>
+    <string name="zo_msg_amoled_dark_summary">Use true black background in dark mode</string>
+
+    <string name="zo_msg_cat_smart">ZeroOne smart messaging</string>
+    <string name="zo_msg_otp_detect_title">Smart OTP detection</string>
+    <string name="zo_msg_otp_detect_summary">Show 1-tap Copy OTP pill in notifications, inbox, and chat bubbles</string>
+    <string name="zo_msg_quick_replies_title">Quick reply chips</string>
+    <string name="zo_msg_quick_replies_summary">Show 1-tap quick reply templates above the message composer</string>
+    <string name="zo_msg_quick_replies_edit_title">Edit quick reply templates</string>
+    <string name="zo_msg_quick_replies_edit_summary">Customize 1-tap quick reply phrases</string>
+    <string name="zo_msg_quick_replies_edit_hint">Separate replies with | or new lines</string>
+    <string name="zo_msg_spam_keywords_title">Spam filter keywords</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d keywords configured</string>
+    <string name="zo_msg_spam_keywords_empty">No spam keywords configured</string>
+    <string name="zo_msg_spam_keywords_hint">Enter keywords separated by commas or new lines</string>
+    <string name="zo_msg_save">Save</string>
+    <string name="zo_msg_reset">Reset</string>
+</resources>

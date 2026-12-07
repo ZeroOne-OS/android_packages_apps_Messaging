@@ -40,7 +40,28 @@
         <View
             android:id="@+id/top_margin"
             android:layout_width="match_parent"
-            android:layout_height="16dp" />
+            android:layout_height="8dp" />
+
+        <!-- ZeroOne 1-Tap Quick Reply Chips Bar -->
+        <HorizontalScrollView
+            android:id="@+id/zo_quick_replies_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/zo_quick_replies_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <include layout="@layout/attachment_preview"
             android:id="@+id/attachment_draft_view"

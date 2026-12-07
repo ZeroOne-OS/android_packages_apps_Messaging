@@ -58,6 +58,11 @@
         android:id="@+id/swipeableContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="3.5dp"
+        android:paddingBottom="3.5dp"
+        android:clipToPadding="false"
         android:importantForAccessibility="no" >
         <LinearLayout
             android:id="@+id/swipeableContent"
@@ -67,7 +72,11 @@
             android:background="?android:attr/selectableItemBackground"
             android:clipToPadding="false"
             android:duplicateParentState="true"
-            android:padding="@dimen/conversation_list_item_view_padding"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp"
+            android:gravity="center_vertical"
             android:baselineAligned="false">
 
             <!-- Contact avatar on the left side of the view -->
@@ -104,43 +113,66 @@
                     android:background="@android:color/transparent" />
             </FrameLayout>
 
-            <!-- The conversation name, message preview, etc -->
+            <!-- The conversation name, message preview, timestamp, OTP chip & smart badges -->
             <LinearLayout
                 style="@style/ConversationListItemViewPaddingStyle"
                 android:orientation="vertical"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_gravity="top"
+                android:layout_gravity="center_vertical"
                 android:background="@android:color/transparent">
                 <LinearLayout
                     android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
                     android:background="@android:color/transparent">
                     <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:gravity="center_vertical"
                             android:background="@android:color/transparent">
                         <TextView
                             android:id="@+id/conversation_name"
                             style="@style/ConversationListItemViewConversationNameStyle"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
+                            android:ellipsize="end"
                             android:layout_gravity="center_vertical"
                             android:paddingBottom="2dp" />
+                        <TextView
+                            android:id="@+id/zo_conv_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:paddingStart="7dp"
+                            android:paddingEnd="7dp"
+                            android:paddingTop="1dp"
+                            android:paddingBottom="1dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
                     </LinearLayout>
                     <ImageView
                             android:id="@+id/work_profile_icon"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="right"
+                            android:layout_gravity="center_vertical"
+                            android:layout_marginEnd="4dp"
                             android:background="@android:color/transparent"
                             android:scaleType="center"
                             android:src="@drawable/ic_work_profile"
                             android:visibility="gone"/>
+                    <TextView
+                        android:id="@+id/conversation_timestamp"
+                        style="@style/ConversationListItemViewTextStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:textSize="11.5sp" />
                 </LinearLayout>
                 <TextView
                     android:id="@+id/conversation_subject"
@@ -148,7 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
-                    android:paddingBottom="3dp"
+                    android:paddingBottom="2dp"
                     android:ellipsize="end"
                     android:visibility="gone" />
                 <TextView
@@ -156,20 +188,30 @@
                     style="@style/ConversationListItemViewTextStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingBottom="3dp"
+                    android:paddingTop="1dp"
                     android:ellipsize="end" />
+
+                <!-- 1-Tap Copy OTP Pill directly on inbox card -->
                 <TextView
-                    android:id="@+id/conversation_timestamp"
-                    style="@style/ConversationListItemViewTextStyle"
+                    android:id="@+id/zo_conv_otp_chip"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="28dp"
+                    android:layout_marginTop="6dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- The attachment preview on the right side of the view -->
             <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
+                android:layout_gravity="center_vertical|end"
                 android:background="@android:color/transparent">
                 <com.android.messaging.ui.AsyncImageView
                     android:id="@+id/conversation_image_preview"

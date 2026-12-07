@@ -26,6 +26,7 @@ import androidx.core.content.res.ResourcesCompat;
 import com.android.messaging.Factory;
 import com.android.messaging.R;
 import com.android.messaging.util.ImageUtils;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 /**
  * A singleton cache that holds tinted drawable resources for displaying messages, such as
@@ -110,33 +111,8 @@ public class ConversationDrawables {
 
     public Drawable getBubbleDrawable(final boolean selected, final boolean incoming,
                                       final boolean isError, final String identifier) {
-        final Drawable protoDrawable;
-        if (incoming) {
-            protoDrawable = mIncomingBubbleNoArrowDrawable;
-        } else {
-            protoDrawable = mOutgoingBubbleNoArrowDrawable;
-        }
-
-        int color;
-        if (selected) {
-            color = mSelectedBubbleColor;
-        } else if (incoming) {
-            if (isError) {
-                color = mIncomingErrorBubbleColor;
-            } else {
-                if (identifier != null &&
-                        mContext.getResources().getBoolean(R.bool.contact_colors)) {
-                    int idcolor = Math.abs(identifier.hashCode()) % mColors.length();
-                    color = mColors.getColor(idcolor, mThemeColor);
-                } else {
-                    color = mThemeColor;
-                }
-            }
-        } else {
-            color = mOutgoingBubbleColor;
-        }
-
-        return ImageUtils.getTintedDrawable(mContext, protoDrawable, color);
+        return ZeroOneMessagingStyleEngine.createBubbleDrawable(
+                mContext, incoming, selected, isError);
     }
 
     private int getAudioButtonColor(final boolean incoming) {

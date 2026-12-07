@@ -44,6 +44,7 @@ import androidx.core.text.TextDirectionHeuristicsCompat;
 import com.android.messaging.Factory;
 import com.android.messaging.R;
 import com.android.messaging.datamodel.MessagingContentProvider;
+import com.android.messaging.datamodel.action.MarkAsReadAction;
 import com.android.messaging.datamodel.action.UpdateConversationArchiveStatusAction;
 import com.android.messaging.datamodel.data.ConversationListItemData;
 import com.android.messaging.datamodel.data.MessageData;
@@ -60,6 +61,9 @@ import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.Typefaces;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+import com.android.messaging.zeroone.ZeroOneOtpDetector;
 
 import org.lineageos.messaging.util.PrefsUtils;
 
@@ -133,6 +137,8 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
     private ImageView mCrossSwipeArchiveRightImageView;
     private AsyncImageView mImagePreviewView;
     private AudioAttachmentView mAudioAttachmentView;
+    private TextView mZeroOneOtpChip;
+    private TextView mZeroOneBadge;
     private HostInterface mHostInterface;
 
     public ConversationListItemView(final Context context, final AttributeSet attrs) {
@@ -159,6 +165,8 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mCrossSwipeArchiveRightImageView = findViewById(R.id.crossSwipeArchiveIconRight);
         mImagePreviewView = findViewById(R.id.conversation_image_preview);
         mAudioAttachmentView = findViewById(R.id.audio_attachment_view);
+        mZeroOneOtpChip = findViewById(R.id.zo_conv_otp_chip);
+        mZeroOneBadge = findViewById(R.id.zo_conv_badge);
         mConversationNameView.addOnLayoutChangeListener(this);
         mSnippetTextView.addOnLayoutChangeListener(this);
 
@@ -191,11 +199,19 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
     }
 
     private void setConversationName() {
+        final Context ctx = getContext();
+        final boolean isSelected = isSelected();
         if (mData.getIsRead() || mData.getShowDraft()) {
-            mConversationNameView.setTextColor(mListItemReadColor);
+            mConversationNameView.setTextColor(
+                    isSelected
+                            ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                            : ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
             mConversationNameView.setTypeface(mListItemReadTypeface);
         } else {
-            mConversationNameView.setTextColor(mListItemUnreadColor);
+            mConversationNameView.setTextColor(
+                    isSelected
+                            ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                            : ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
             mConversationNameView.setTypeface(mListItemUnreadTypeface);
         }
 
@@ -437,6 +453,80 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
 
         final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         setSelected(isSelected);
+
+        // ZeroOne Phone/Messages 2.0 dual-variant card styling, smart badges & 1-tap OTP chip
+        final Context ctx = getContext();
+        final boolean isUnread = !mData.getIsRead() && !mData.getShowDraft();
+        mSwipeableContent.setBackground(
+                ZeroOneMessagingStyleEngine.createConversationCardBackground(
+                        ctx, isUnread, isSelected, 24f, 24f));
+        mSwipeableContent.setElevation(
+                ZeroOneMessagingStyleEngine.dp(
+                        ctx, ZeroOneMessagingStyleEngine.isSoftDepth(ctx)
+                                ? (isUnread ? 4f : 2.5f) : 0f));
+        mCrossSwipeBackground.setBackgroundColor(ZeroOneMessagingStyleEngine.getCanvasColor(ctx));
+        mConversationNameView.setTextColor(
+                isSelected
+                        ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                        : ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+        mSnippetTextView.setTextColor(
+                isSelected
+                        ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                        : (isUnread
+                                ? ZeroOneMessagingStyleEngine.getTextPrimary(ctx)
+                                : ZeroOneMessagingStyleEngine.getTextSecondary(ctx)));
+        mTimestampTextView.setTextColor(
+                isUnread
+                        ? ZeroOneMessagingStyleEngine.getPrimary(ctx)
+                        : ZeroOneMessagingStyleEngine.getTextSecondary(ctx));
+
+        if (mZeroOneBadge != null) {
+            boolean isPinned = ZeroOneMessagingPrefs.isConversationPinned(
+                    ctx, mData.getConversationId());
+            boolean isSpam = !isPinned
+                    && ZeroOneOtpDetector.isSuspectedSpam(ctx, mData.getName(), snippetText);
+            if (isPinned) {
+                mZeroOneBadge.setText(R.string.zo_msg_pin_badge);
+                mZeroOneBadge.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
+                mZeroOneBadge.setBackground(
+                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
+                mZeroOneBadge.setVisibility(VISIBLE);
+            } else if (isSpam) {
+                mZeroOneBadge.setText(R.string.zo_msg_spam_badge);
+                mZeroOneBadge.setTextColor(ZeroOneMessagingStyleEngine.getDangerText(ctx));
+                mZeroOneBadge.setBackground(
+                        ZeroOneMessagingStyleEngine.createSpamBadgeBackground(ctx));
+                mZeroOneBadge.setVisibility(VISIBLE);
+            } else {
+                mZeroOneBadge.setVisibility(GONE);
+            }
+        }
+
+        if (mZeroOneOtpChip != null) {
+            String otpCode = ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx)
+                    ? ZeroOneOtpDetector.extractOtp(snippetText)
+                    : null;
+            if (!TextUtils.isEmpty(otpCode)) {
+                final String codeToCopy = otpCode;
+                final String convId = mData.getConversationId();
+                mZeroOneOtpChip.setText(ctx.getString(R.string.zo_msg_copy_otp_chip, codeToCopy));
+                mZeroOneOtpChip.setTextColor(
+                        ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
+                mZeroOneOtpChip.setBackground(
+                        ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
+                mZeroOneOtpChip.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    ZeroOneOtpDetector.copyOtpToClipboard(ctx, codeToCopy);
+                    if (!TextUtils.isEmpty(convId) && !mData.getIsRead()) {
+                        MarkAsReadAction.markAsRead(convId);
+                    }
+                });
+                mZeroOneOtpChip.setVisibility(VISIBLE);
+            } else {
+                mZeroOneOtpChip.setOnClickListener(null);
+                mZeroOneOtpChip.setVisibility(GONE);
+            }
+        }
         Uri iconUri = null;
         int contactIconVisibility = GONE;
         int checkmarkVisiblity = GONE;

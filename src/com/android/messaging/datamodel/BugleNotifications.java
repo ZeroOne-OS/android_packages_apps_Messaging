@@ -79,6 +79,9 @@ import com.android.messaging.util.NotificationsUtil;
 import com.android.messaging.util.PendingIntentConstants;
 import com.android.messaging.util.ThreadUtil;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneCopyOtpReceiver;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneOtpDetector;
 
 import java.util.HashSet;
 import java.util.Iterator;
@@ -737,6 +740,7 @@ public class BugleNotifications {
             }
 
             addDownloadMmsAction(notifBuilder, wearableExtender, notificationState);
+            addZeroOneCopyOtpAction(notifBuilder, notificationState);
             addWearableVoiceReplyAction(notifBuilder, wearableExtender, notificationState);
         }
 
@@ -805,6 +809,49 @@ public class BugleNotifications {
         remoteInputBuilder.setChoices(choices);
         wearActionBuilder.addRemoteInput(remoteInputBuilder.build());
         wearableExtender.addAction(wearActionBuilder.build());
+    }
+
+    private static void addZeroOneCopyOtpAction(
+            final NotificationCompat.Builder notifBuilder,
+            final NotificationState notificationState) {
+        if (!(notificationState instanceof MultiMessageNotificationState)) {
+            return;
+        }
+        final Context context = Factory.get().getApplicationContext();
+        if (!ZeroOneMessagingPrefs.isOtpDetectionEnabled(context)) {
+            return;
+        }
+        final MultiMessageNotificationState multiState =
+                (MultiMessageNotificationState) notificationState;
+        if (multiState.mConvList == null || multiState.mConvList.mConvInfos == null
+                || multiState.mConvList.mConvInfos.isEmpty()) {
+            return;
+        }
+        final ConversationLineInfo convInfo = multiState.mConvList.mConvInfos.get(0);
+        if (convInfo.mLineInfos == null || convInfo.mLineInfos.isEmpty()) {
+            return;
+        }
+        String otpCode = null;
+        for (int i = convInfo.mLineInfos.size() - 1; i >= 0; i--) {
+            final NotificationLineInfo line = convInfo.mLineInfos.get(i);
+            if (line instanceof MessageLineInfo) {
+                otpCode = ZeroOneOtpDetector.extractOtp(((MessageLineInfo) line).mText);
+                if (otpCode != null) {
+                    break;
+                }
+            }
+        }
+        if (otpCode == null) {
+            return;
+        }
+        final int requestCode = (convInfo.mConversationId != null
+                ? convInfo.mConversationId.hashCode() : otpCode.hashCode()) ^ 0x5A01;
+        final PendingIntent copyIntent = ZeroOneCopyOtpReceiver.createPendingIntent(
+                context, otpCode, convInfo.mConversationId, requestCode);
+        notifBuilder.addAction(new NotificationCompat.Action.Builder(
+                0,
+                context.getString(R.string.zo_msg_copy_otp_action, otpCode),
+                copyIntent).build());
     }
 
     private static void addDownloadMmsAction(final NotificationCompat.Builder notifBuilder,

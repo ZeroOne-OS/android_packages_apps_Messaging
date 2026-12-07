@@ -108,6 +108,7 @@ import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.TextUtil;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -758,12 +759,32 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         final boolean supportCallAction = (PhoneUtils.getDefault().isVoiceCapable() &&
                 data.getParticipantPhoneNumber() != null);
         menu.findItem(R.id.action_call).setVisible(supportCallAction);
+
+        final MenuItem pinItem = menu.findItem(R.id.action_zo_toggle_pin);
+        if (pinItem != null && getContext() != null) {
+            boolean pinned = ZeroOneMessagingPrefs.isConversationPinned(
+                    getContext(), mConversationId);
+            pinItem.setTitle(pinned ? R.string.zo_msg_action_unpin : R.string.zo_msg_action_pin);
+        }
     }
 
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.action_people_and_options) {
+        if (itemId == R.id.action_zo_toggle_pin) {
+            if (getContext() != null) {
+                boolean nowPinned = ZeroOneMessagingPrefs.toggleConversationPinned(
+                        getContext(), mConversationId);
+                android.widget.Toast.makeText(
+                        getContext(),
+                        nowPinned ? R.string.zo_msg_pinned : R.string.zo_msg_unpinned,
+                        android.widget.Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    getActivity().invalidateOptionsMenu();
+                }
+            }
+            return true;
+        } else if (itemId == R.id.action_people_and_options) {
             Assert.isTrue(mBinding.getData().getParticipantsLoaded());
             UIIntents.get().launchPeopleAndOptionsActivity(getActivity(), mConversationId);
             return true;

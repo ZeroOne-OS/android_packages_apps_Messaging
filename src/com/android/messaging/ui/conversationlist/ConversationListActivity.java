@@ -17,6 +17,7 @@
 
 package com.android.messaging.ui.conversationlist;
 
+import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.Menu;
@@ -28,14 +29,23 @@ import androidx.appcompat.app.ActionBar;
 import com.android.messaging.R;
 import com.android.messaging.ui.UIIntents;
 import com.android.messaging.util.Trace;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 public class ConversationListActivity extends AbstractConversationListActivity {
+
+    private String mAppliedUiStyle;
+    private boolean mAppliedAmoledDark;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         Trace.beginSection("ConversationListActivity.onCreate");
         setTheme(R.style.BugleTheme_ConversationListActivity);
+        mAppliedUiStyle = ZeroOneMessagingPrefs.getUiStyle(this);
+        mAppliedAmoledDark = ZeroOneMessagingPrefs.isAmoledDarkEnabled(this);
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(ZeroOneMessagingStyleEngine.getCanvasColor(this));
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         mConversationListFragment = ConversationListFragment.createConversationListFragment(null);
         getSupportFragmentManager()
                 .beginTransaction()
@@ -51,15 +61,24 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setDisplayHomeAsUpEnabled(false);
         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
+        actionBar.setElevation(0f);
         actionBar.setBackgroundDrawable(new ColorDrawable(
-                getResources().getColor(R.color.action_bar_background_color)));
-        actionBar.show();
+                ZeroOneMessagingStyleEngine.getCanvasColor(this)));
+        actionBar.hide();
         super.updateActionBar(actionBar);
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        String currentStyle = ZeroOneMessagingPrefs.getUiStyle(this);
+        boolean currentAmoled = ZeroOneMessagingPrefs.isAmoledDarkEnabled(this);
+        if (!currentStyle.equals(mAppliedUiStyle) || currentAmoled != mAppliedAmoledDark) {
+            mAppliedUiStyle = currentStyle;
+            mAppliedAmoledDark = currentAmoled;
+            recreate();
+            return;
+        }
         // Invalidate the menu as items that are based on settings may have changed
         // while not in the app (e.g. Talkback enabled/disable affects new conversation
         // button)

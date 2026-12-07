@@ -16,7 +16,59 @@
     limitations under the License.
 -->
 <!-- Preference screen definition for Bugle's application-wide settings -->
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/zo_msg_cat_appearance"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:defaultValue="expressive"
+            android:entries="@array/zo_msg_ui_style_entries"
+            android:entryValues="@array/zo_msg_ui_style_values"
+            android:key="zo_msg_ui_style"
+            android:summary="%s"
+            android:title="@string/zo_msg_ui_style_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="zo_msg_amoled_dark"
+            android:summary="@string/zo_msg_amoled_dark_summary"
+            android:title="@string/zo_msg_amoled_dark_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/zo_msg_cat_smart"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="zo_msg_otp_detect"
+            android:summary="@string/zo_msg_otp_detect_summary"
+            android:title="@string/zo_msg_otp_detect_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="zo_msg_quick_replies_enabled"
+            android:summary="@string/zo_msg_quick_replies_summary"
+            android:title="@string/zo_msg_quick_replies_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="zo_msg_quick_replies_edit"
+            android:summary="@string/zo_msg_quick_replies_edit_summary"
+            android:title="@string/zo_msg_quick_replies_edit_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="zo_msg_spam_keywords_edit"
+            android:title="@string/zo_msg_spam_keywords_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
     <Preference
         android:key="@string/sms_enabled_pref_key"

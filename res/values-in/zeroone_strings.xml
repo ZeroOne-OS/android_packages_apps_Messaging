@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Pesan</string>
+    <string name="zo_msg_search_hint">Cari pesan, kode OTP, nomor…</string>
+    <string name="zo_msg_style_pill_expressive">✦ M3</string>
+    <string name="zo_msg_style_pill_soft_depth">◈ Soft</string>
+    <string name="zo_msg_style_switched_expressive">Beralih ke Material 3 Expressive</string>
+    <string name="zo_msg_style_switched_soft_depth">Beralih ke Soft Depth UI</string>
+
+    <string name="zo_msg_filter_all">Semua</string>
+    <string name="zo_msg_filter_unread">Belum dibaca</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Pribadi</string>
+    <string name="zo_msg_filter_spam">Spam</string>
+
+    <string name="zo_msg_copy_otp_action">Salin %1$s</string>
+    <string name="zo_msg_copy_otp_chip">Salin OTP · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s disalin ke papan klip</string>
+    <string name="zo_msg_spam_badge">Spam</string>
+    <string name="zo_msg_pin_badge">Disematkan</string>
+    <string name="zo_msg_pinned">Percakapan disematkan</string>
+    <string name="zo_msg_unpinned">Sematkan dilepas</string>
+    <string name="zo_msg_action_pin">Sematkan percakapan</string>
+    <string name="zo_msg_action_unpin">Lepas sematan</string>
+
+    <string name="zo_msg_cat_appearance">Tampilan visual ZeroOne</string>
+    <string name="zo_msg_ui_style_title">Gaya visual Pesan</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">Hitam pekat AMOLED</string>
+    <string name="zo_msg_amoled_dark_summary">Gunakan latar belakang hitam murni saat mode gelap</string>
+
+    <string name="zo_msg_cat_smart">Pesan pintar ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">Deteksi OTP pintar</string>
+    <string name="zo_msg_otp_detect_summary">Tampilkan tombol Salin OTP 1-tap di notifikasi, kotak masuk, dan gelembung chat</string>
+    <string name="zo_msg_quick_replies_title">Chip balas cepat</string>
+    <string name="zo_msg_quick_replies_summary">Tampilkan template balasan cepat 1-tap di atas kolom ketik</string>
+    <string name="zo_msg_quick_replies_edit_title">Ubah template balas cepat</string>
+    <string name="zo_msg_quick_replies_edit_summary">Sesuaikan kalimat balasan cepat 1-tap</string>
+    <string name="zo_msg_quick_replies_edit_hint">Pisahkan balasan dengan | atau baris baru</string>
+    <string name="zo_msg_spam_keywords_title">Kata kunci filter spam</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d kata kunci diatur</string>
+    <string name="zo_msg_spam_keywords_empty">Belum ada kata kunci spam</string>
+    <string name="zo_msg_spam_keywords_hint">Masukkan kata kunci dipisahkan koma atau baris baru</string>
+    <string name="zo_msg_save">Simpan</string>
+    <string name="zo_msg_reset">Reset</string>
+</resources>

@@ -18,12 +18,14 @@
 package com.android.messaging.ui.conversation;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.support.v7.mms.pdu.ContentType;
 import android.text.TextUtils;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -41,8 +43,8 @@ import com.android.messaging.ui.conversation.ConversationActivityUiState.Convers
 import com.android.messaging.ui.conversation.ConversationFragment.ConversationFragmentHost;
 import com.android.messaging.ui.conversationlist.ConversationListActivity;
 import com.android.messaging.util.Assert;
-import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.UiUtils;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 public class ConversationActivity extends BugleActionBarActivity
         implements ContactPickerFragmentHost, ConversationFragmentHost,
@@ -66,6 +68,11 @@ public class ConversationActivity extends BugleActionBarActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.conversation_activity);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        View rootContainer = findViewById(R.id.conversation_and_compose_container);
+        if (rootContainer != null) {
+            rootContainer.setBackground(ZeroOneMessagingStyleEngine.createCanvasBackground(this));
+        }
 
         final Intent intent = getIntent();
 

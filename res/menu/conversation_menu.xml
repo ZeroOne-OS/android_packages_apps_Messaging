@@ -34,6 +34,12 @@
         android:showAsAction="never"/>
 
     <item
+        android:id="@+id/action_zo_toggle_pin"
+        android:orderInCategory="95"
+        android:title="@string/zo_msg_action_pin"
+        appcompat:showAsAction="never"/>
+
+    <item
         android:id="@+id/action_people_and_options"
         android:orderInCategory="100"
         android:title="@string/action_people_and_options"

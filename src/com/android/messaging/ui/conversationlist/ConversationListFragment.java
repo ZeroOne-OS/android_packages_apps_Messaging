@@ -18,11 +18,15 @@ package com.android.messaging.ui.conversationlist;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -33,9 +37,17 @@ import android.view.ViewGroup.MarginLayoutParams;
 import android.view.ViewPropertyAnimator;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.AbsListView;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.ViewGroupCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.loader.app.LoaderManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -55,6 +67,9 @@ import com.android.messaging.util.AccessibilityUtil;
 import com.android.messaging.util.ImeUtil;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.UiUtils;
+import com.android.messaging.zeroone.ZeroOneFilteredCursorWrapper;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import java.util.ArrayList;
@@ -90,6 +105,14 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     private ExtendedFloatingActionButton mStartNewConversationButton;
     private ListEmptyView mEmptyListMessageView;
     private ConversationListAdapter mAdapter;
+    @Nullable private Cursor mRawCursor;
+    private int mZeroOneFilterMode = ZeroOneFilteredCursorWrapper.FILTER_ALL;
+    private String mZeroOneSearchQuery = "";
+    @Nullable private TextView mChipAll;
+    @Nullable private TextView mChipUnread;
+    @Nullable private TextView mChipOtp;
+    @Nullable private TextView mChipPersonal;
+    @Nullable private TextView mChipSpam;
 
     // Saved Instance State Data - only for temporal data which is nice to maintain but not
     // critical for correctness.
@@ -224,9 +247,14 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             mStartNewConversationButton.setVisibility(View.GONE);
         } else {
             mStartNewConversationButton.setVisibility(View.VISIBLE);
-            mStartNewConversationButton.setOnClickListener(clickView ->
-                    mHost.onCreateConversationClick());
+            ZeroOneMessagingStyleEngine.styleExtendedFab(mStartNewConversationButton);
+            mStartNewConversationButton.setOnClickListener(clickView -> {
+                ZeroOneMessagingStyleEngine.animateBounce(clickView);
+                mHost.onCreateConversationClick();
+            });
         }
+
+        setupZeroOneInboxUi(rootView);
 
         // The root view has a non-null background, which by default is deemed by the framework
         // to be a "transition group," where all child views are animated together during an
@@ -236,6 +264,186 @@ public class ConversationListFragment extends Fragment implements ConversationLi
 
         setHasOptionsMenu(true);
         return rootView;
+    }
+
+    private void setupZeroOneInboxUi(@NonNull ViewGroup rootView) {
+        final Context ctx = requireContext();
+        rootView.setBackground(ZeroOneMessagingStyleEngine.createCanvasBackground(ctx));
+
+        final View headerContainer = rootView.findViewById(R.id.zo_msg_header_container);
+        final boolean showHeader = !mArchiveMode && !mForwardMessageMode;
+        if (headerContainer != null) {
+            headerContainer.setVisibility(showHeader ? View.VISIBLE : View.GONE);
+        }
+
+        if (showHeader) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(v.getPaddingLeft(), bars.top, v.getPaddingRight(), bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+
+            TextView title = rootView.findViewById(R.id.zo_msg_header_title);
+            if (title != null) {
+                title.setTextColor(ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+            }
+
+            boolean soft = ZeroOneMessagingStyleEngine.isSoftDepth(ctx);
+            TextView stylePill = rootView.findViewById(R.id.zo_msg_style_pill);
+            if (stylePill != null) {
+                stylePill.setText(soft
+                        ? R.string.zo_msg_style_pill_soft_depth
+                        : R.string.zo_msg_style_pill_expressive);
+                stylePill.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
+                stylePill.setBackground(
+                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
+                stylePill.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3f : 0f));
+                stylePill.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    String next = ZeroOneMessagingPrefs.toggleUiStyle(ctx);
+                    int msgRes = ZeroOneMessagingPrefs.UI_STYLE_SOFT_DEPTH.equals(next)
+                            ? R.string.zo_msg_style_switched_soft_depth
+                            : R.string.zo_msg_style_switched_expressive;
+                    Toast.makeText(ctx, msgRes, Toast.LENGTH_SHORT).show();
+                    Activity act = getActivity();
+                    if (act != null) {
+                        act.recreate();
+                    }
+                });
+            }
+
+            ImageButton archiveBtn = rootView.findViewById(R.id.zo_msg_archive_btn);
+            if (archiveBtn != null) {
+                archiveBtn.setImageTintList(
+                        ColorStateList.valueOf(ZeroOneMessagingStyleEngine.getTextPrimary(ctx)));
+                archiveBtn.setBackground(
+                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, false));
+                archiveBtn.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3f : 0f));
+                archiveBtn.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    UIIntents.get().launchArchivedConversationsActivity(ctx);
+                });
+            }
+
+            ImageButton settingsBtn = rootView.findViewById(R.id.zo_msg_settings_btn);
+            if (settingsBtn != null) {
+                settingsBtn.setImageTintList(
+                        ColorStateList.valueOf(ZeroOneMessagingStyleEngine.getTextPrimary(ctx)));
+                settingsBtn.setBackground(
+                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, false));
+                settingsBtn.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3f : 0f));
+                settingsBtn.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    UIIntents.get().launchSettingsActivity(ctx);
+                });
+            }
+
+            View searchPill = rootView.findViewById(R.id.zo_msg_search_pill);
+            if (searchPill != null) {
+                searchPill.setBackground(
+                        ZeroOneMessagingStyleEngine.createSearchPillBackground(ctx));
+                searchPill.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3.5f : 0f));
+            }
+
+            EditText searchInput = rootView.findViewById(R.id.zo_msg_search_input);
+            ImageButton searchClear = rootView.findViewById(R.id.zo_msg_search_clear);
+            if (searchInput != null) {
+                searchInput.setTextColor(ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+                searchInput.setHintTextColor(ZeroOneMessagingStyleEngine.getTextSecondary(ctx));
+                searchInput.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        mZeroOneSearchQuery = s != null ? s.toString() : "";
+                        if (searchClear != null) {
+                            searchClear.setVisibility(
+                                    TextUtils.isEmpty(mZeroOneSearchQuery) ? View.GONE : View.VISIBLE);
+                        }
+                        applyZeroOneFilter();
+                    }
+                });
+            }
+            if (searchClear != null && searchInput != null) {
+                searchClear.setImageTintList(
+                        ColorStateList.valueOf(ZeroOneMessagingStyleEngine.getTextSecondary(ctx)));
+                searchClear.setOnClickListener(v -> searchInput.setText(""));
+            }
+
+            mChipAll = rootView.findViewById(R.id.zo_msg_chip_all);
+            mChipUnread = rootView.findViewById(R.id.zo_msg_chip_unread);
+            mChipOtp = rootView.findViewById(R.id.zo_msg_chip_otp);
+            mChipPersonal = rootView.findViewById(R.id.zo_msg_chip_personal);
+            mChipSpam = rootView.findViewById(R.id.zo_msg_chip_spam);
+
+            bindCategoryChip(mChipAll, ZeroOneFilteredCursorWrapper.FILTER_ALL);
+            bindCategoryChip(mChipUnread, ZeroOneFilteredCursorWrapper.FILTER_UNREAD);
+            bindCategoryChip(mChipOtp, ZeroOneFilteredCursorWrapper.FILTER_OTP);
+            bindCategoryChip(mChipPersonal, ZeroOneFilteredCursorWrapper.FILTER_PERSONAL);
+            bindCategoryChip(mChipSpam, ZeroOneFilteredCursorWrapper.FILTER_SPAM);
+            updateCategoryChipStyles();
+        }
+    }
+
+    private void bindCategoryChip(@Nullable TextView chip, int filterMode) {
+        if (chip == null) {
+            return;
+        }
+        chip.setOnClickListener(v -> {
+            ZeroOneMessagingStyleEngine.animateBounce(v);
+            if (mZeroOneFilterMode != filterMode) {
+                mZeroOneFilterMode = filterMode;
+                updateCategoryChipStyles();
+                applyZeroOneFilter();
+            }
+        });
+    }
+
+    private void updateCategoryChipStyles() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        styleCategoryChip(ctx, mChipAll,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_ALL);
+        styleCategoryChip(ctx, mChipUnread,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_UNREAD);
+        styleCategoryChip(ctx, mChipOtp,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_OTP);
+        styleCategoryChip(ctx, mChipPersonal,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_PERSONAL);
+        styleCategoryChip(ctx, mChipSpam,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_SPAM);
+    }
+
+    private static void styleCategoryChip(
+            @NonNull Context ctx, @Nullable TextView chip, boolean active) {
+        if (chip == null) {
+            return;
+        }
+        chip.setBackground(ZeroOneMessagingStyleEngine.createChipBackground(ctx, active));
+        chip.setTextColor(active
+                ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                : ZeroOneMessagingStyleEngine.getTextSecondary(ctx));
+        chip.setElevation(
+                ZeroOneMessagingStyleEngine.dp(ctx, ZeroOneMessagingStyleEngine.isSoftDepth(ctx) ? 2.5f : 0f));
+    }
+
+    private void applyZeroOneFilter() {
+        Context ctx = getContext();
+        if (ctx == null || mAdapter == null) {
+            return;
+        }
+        Cursor displayCursor = (mArchiveMode || mForwardMessageMode)
+                ? mRawCursor
+                : ZeroOneFilteredCursorWrapper.wrap(
+                        ctx, mRawCursor, mZeroOneFilterMode, mZeroOneSearchQuery);
+        mAdapter.swapCursor(displayCursor);
+        updateEmptyListUi(displayCursor == null || displayCursor.getCount() == 0);
     }
 
     @Override
@@ -270,9 +478,10 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     public void onConversationListCursorUpdated(final ConversationListData data,
             final Cursor cursor) {
         mListBinding.ensureBound(data);
-        final Cursor oldCursor = mAdapter.swapCursor(cursor);
-        updateEmptyListUi(cursor == null || cursor.getCount() == 0);
-        if (mListState != null && cursor != null && oldCursor == null) {
+        final boolean hadCursor = mRawCursor != null;
+        mRawCursor = cursor;
+        applyZeroOneFilter();
+        if (mListState != null && cursor != null && !hadCursor) {
             mRecyclerView.getLayoutManager().onRestoreInstanceState(mListState);
         }
     }

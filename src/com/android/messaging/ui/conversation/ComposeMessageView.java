@@ -17,6 +17,7 @@
 package com.android.messaging.ui.conversation;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -33,6 +34,7 @@ import android.text.TextWatcher;
 import android.text.format.Formatter;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
@@ -42,6 +44,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 
 import com.android.messaging.Factory;
@@ -74,6 +77,8 @@ import com.android.messaging.util.MediaUtil;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -122,6 +127,8 @@ public class ComposeMessageView extends LinearLayout
     private PlainTextEditText mComposeSubjectText;
     private TextView mMessageBodySize;
     private TextView mMmsIndicator;
+    @Nullable private View mQuickRepliesScroll;
+    @Nullable private LinearLayout mQuickRepliesContainer;
     private SimIconView mSelfSendIcon;
     private ImageButton mSendButton;
     private View mSubjectView;
@@ -293,6 +300,81 @@ public class ComposeMessageView extends LinearLayout
 
         mMessageBodySize = findViewById(R.id.message_body_size);
         mMmsIndicator = findViewById(R.id.mms_indicator);
+        mQuickRepliesScroll = findViewById(R.id.zo_quick_replies_scroll);
+        mQuickRepliesContainer = findViewById(R.id.zo_quick_replies_container);
+        applyZeroOneComposerStyle();
+    }
+
+    private void applyZeroOneComposerStyle() {
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        final boolean soft = ZeroOneMessagingStyleEngine.isSoftDepth(ctx);
+        if (mComposeEditText != null) {
+            mComposeEditText.setBackground(
+                    ZeroOneMessagingStyleEngine.createComposerInputBackground(ctx));
+            mComposeEditText.setTextColor(ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+            mComposeEditText.setHintTextColor(ZeroOneMessagingStyleEngine.getTextSecondary(ctx));
+            mComposeEditText.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3f : 0f));
+        }
+        if (mSendButton != null) {
+            mSendButton.setBackground(ZeroOneMessagingStyleEngine.createSendButtonBackground(ctx));
+            mSendButton.setImageTintList(
+                    ColorStateList.valueOf(ZeroOneMessagingStyleEngine.getOnPrimary(ctx)));
+            mSendButton.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 4f : 2f));
+        }
+        populateZeroOneQuickReplies();
+    }
+
+    private void populateZeroOneQuickReplies() {
+        if (mQuickRepliesScroll == null || mQuickRepliesContainer == null) {
+            return;
+        }
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        if (!ZeroOneMessagingPrefs.isQuickRepliesEnabled(ctx)) {
+            mQuickRepliesScroll.setVisibility(GONE);
+            return;
+        }
+        mQuickRepliesContainer.removeAllViews();
+        final List<String> replies = ZeroOneMessagingPrefs.getQuickReplies(ctx);
+        final int hPad = ZeroOneMessagingStyleEngine.dpInt(ctx, 13f);
+        final int height = ZeroOneMessagingStyleEngine.dpInt(ctx, 32f);
+        final int gap = ZeroOneMessagingStyleEngine.dpInt(ctx, 7f);
+        for (int i = 0; i < replies.size(); i++) {
+            final String phrase = replies.get(i);
+            TextView chip = new TextView(ctx);
+            chip.setText(phrase);
+            chip.setTextSize(12.5f);
+            chip.setSingleLine(true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(hPad, 0, hPad, 0);
+            chip.setTextColor(ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+            chip.setBackground(ZeroOneMessagingStyleEngine.createChipBackground(ctx, false));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, height);
+            if (i < replies.size() - 1) {
+                lp.setMarginEnd(gap);
+            }
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                ZeroOneMessagingStyleEngine.animateBounce(v);
+                if (mComposeEditText != null) {
+                    mComposeEditText.setText(phrase);
+                    mComposeEditText.setSelection(phrase.length());
+                }
+            });
+            mQuickRepliesContainer.addView(chip);
+        }
+        updateQuickRepliesVisibility();
+    }
+
+    private void updateQuickRepliesVisibility() {
+        if (mQuickRepliesScroll == null) {
+            return;
+        }
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        boolean emptyText = mComposeEditText == null
+                || TextUtils.isEmpty(mComposeEditText.getText());
+        boolean enabled = ZeroOneMessagingPrefs.isQuickRepliesEnabled(ctx);
+        mQuickRepliesScroll.setVisibility(enabled && emptyText ? VISIBLE : GONE);
     }
 
     private void hideAttachmentsWhenShowingSims(final boolean simPickerVisible) {
@@ -726,6 +808,7 @@ public class ComposeMessageView extends LinearLayout
         }
 
         // Update the text hint on the message box depending on the attachment type.
+        updateQuickRepliesVisibility();
         final int attachmentCount = attachments.size();
         if (attachmentCount == 0) {
             final SubscriptionListEntry subscriptionListEntry =

@@ -72,6 +72,9 @@ import com.android.messaging.util.OsUtil;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.YouTubeUtil;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+import com.android.messaging.zeroone.ZeroOneOtpDetector;
 import com.google.common.base.Predicate;
 
 import java.util.Comparator;
@@ -111,6 +114,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
     private ViewGroup mMessageMetadataView;
     private ViewGroup mMessageTextAndInfoView;
     private TextView mSimNameView;
+    @Nullable private TextView mZeroOneBubbleOtpChip;
 
     private boolean mOneOnOne;
     private ConversationMessageViewHost mHost;
@@ -155,6 +159,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         mMessageMetadataView = findViewById(R.id.message_metadata);
         mMessageTextAndInfoView = findViewById(R.id.message_text_and_info);
         mSimNameView = findViewById(R.id.sim_name);
+        mZeroOneBubbleOtpChip = findViewById(R.id.zo_bubble_otp_chip);
     }
 
     @Override
@@ -649,6 +654,33 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             mMessageTextView.setVisibility(View.GONE);
             mMessageTextHasLinks = false;
         }
+        updateZeroOneOtpChip();
+    }
+
+    private void updateZeroOneOtpChip() {
+        if (mZeroOneBubbleOtpChip == null) {
+            return;
+        }
+        final Context ctx = getContext();
+        String otpCode = (mData.getIsIncoming() && ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx))
+                ? ZeroOneOtpDetector.extractOtp(mData.getText())
+                : null;
+        if (!TextUtils.isEmpty(otpCode)) {
+            final String codeToCopy = otpCode;
+            mZeroOneBubbleOtpChip.setText(ctx.getString(R.string.zo_msg_copy_otp_chip, codeToCopy));
+            mZeroOneBubbleOtpChip.setTextColor(
+                    ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
+            mZeroOneBubbleOtpChip.setBackground(
+                    ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
+            mZeroOneBubbleOtpChip.setOnClickListener(v -> {
+                ZeroOneMessagingStyleEngine.animateBounce(v);
+                ZeroOneOtpDetector.copyOtpToClipboard(ctx, codeToCopy);
+            });
+            mZeroOneBubbleOtpChip.setVisibility(View.VISIBLE);
+        } else {
+            mZeroOneBubbleOtpChip.setOnClickListener(null);
+            mZeroOneBubbleOtpChip.setVisibility(View.GONE);
+        }
     }
 
     private void updateViewAppearance() {
@@ -738,6 +770,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
 
         // Update the message text/info views
         mMessageTextAndInfoView.setBackground(textBackground);
+        mMessageTextAndInfoView.setElevation(
+                ZeroOneMessagingStyleEngine.dp(
+                        getContext(),
+                        (shouldShowMessageTextBubble()
+                                && ZeroOneMessagingStyleEngine.isSoftDepth(getContext()))
+                                ? 2.5f : 0f));
         mMessageTextAndInfoView.setMinimumHeight(textMinHeight);
         final LinearLayout.LayoutParams textAndInfoLayoutParams =
                 (LinearLayout.LayoutParams) mMessageTextAndInfoView.getLayoutParams();
@@ -949,25 +987,34 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
                     break;
             }
         }
-        final Resources.Theme theme = getContext().getTheme();
-        final int messageColor = getResources().getColor(messageColorResId, theme);
+        final Context ctx = getContext();
+        final boolean incoming = mData.getIsIncoming();
+        final boolean selected = isSelected();
+        final boolean failed =
+                mData.getStatus() == MessageData.BUGLE_STATUS_OUTGOING_FAILED
+                        || mData.getStatus() == MessageData.BUGLE_STATUS_OUTGOING_FAILED_EMERGENCY_NUMBER;
+
+        final int messageColor =
+                ZeroOneMessagingStyleEngine.getBubbleTextColor(ctx, incoming, selected);
+        final int secondaryColor =
+                ZeroOneMessagingStyleEngine.getBubbleSecondaryTextColor(ctx, incoming, selected);
+        final int timestampColor;
+        if (failed) {
+            timestampColor = ZeroOneMessagingStyleEngine.getDangerText(ctx);
+        } else if (mData.hasAttachments() && !shouldShowMessageTextBubble()) {
+            timestampColor = ZeroOneMessagingStyleEngine.getTextSecondary(ctx);
+        } else {
+            timestampColor = secondaryColor;
+        }
+
         mMessageTextView.setTextColor(messageColor);
         mMessageTextView.setLinkTextColor(messageColor);
         mSubjectText.setTextColor(messageColor);
-        if (statusColorResId >= 0) {
-            mTitleTextView.setTextColor(getResources().getColor(statusColorResId, theme));
-        }
-        if (infoColorResId >= 0) {
-            mMmsInfoTextView.setTextColor(getResources().getColor(infoColorResId, theme));
-        }
-        if (timestampColorResId == R.color.timestamp_text_incoming &&
-                mData.hasAttachments() && !shouldShowMessageTextBubble()) {
-            timestampColorResId = R.color.timestamp_text_outgoing;
-        }
-        mStatusTextView.setTextColor(getResources().getColor(timestampColorResId, theme));
-
-        mSubjectLabel.setTextColor(getResources().getColor(subjectLabelColorResId, theme));
-        mSenderNameTextView.setTextColor(getResources().getColor(timestampColorResId, theme));
+        mTitleTextView.setTextColor(messageColor);
+        mMmsInfoTextView.setTextColor(secondaryColor);
+        mStatusTextView.setTextColor(timestampColor);
+        mSubjectLabel.setTextColor(secondaryColor);
+        mSenderNameTextView.setTextColor(timestampColor);
     }
 
     /**

@@ -1,0 +1,181 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.messaging.zeroone;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.android.messaging.util.BuglePrefs;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Shared preferences for ZeroOne Messages 2.0 visual style and smart SMS features.
+ * Uses {@link BuglePrefs#SHARED_PREFERENCES_NAME} so ApplicationSettingsFragment
+ * preferences automatically stay in sync with runtime views and notifications.
+ */
+public final class ZeroOneMessagingPrefs {
+
+    public static final String UI_STYLE_EXPRESSIVE = "expressive";
+    public static final String UI_STYLE_SOFT_DEPTH = "soft_depth";
+
+    public static final String KEY_UI_STYLE = "zo_msg_ui_style";
+    public static final String KEY_AMOLED_DARK = "zo_msg_amoled_dark";
+    public static final String KEY_OTP_DETECT = "zo_msg_otp_detect";
+    public static final String KEY_QUICK_REPLIES_ENABLED = "zo_msg_quick_replies_enabled";
+    public static final String KEY_QUICK_REPLIES_LIST = "zo_msg_quick_replies_list";
+    public static final String KEY_SPAM_KEYWORDS = "zo_msg_spam_keywords";
+    private static final String KEY_PINNED_CONVERSATIONS = "zo_msg_pinned_conversations";
+
+    private static final String DEFAULT_QUICK_REPLIES =
+            "Oke, siap!|Sedang di jalan|Sebentar ya|Nanti saya hubungi lagi|Terima kasih!";
+
+    private static final String DEFAULT_SPAM_KEYWORDS =
+            "pinjol,dana cepat,slot gacor,judi online,menang undian,hadiah langsung,klik link,togel";
+
+    private ZeroOneMessagingPrefs() {}
+
+    @NonNull
+    public static SharedPreferences getPrefs(@NonNull Context context) {
+        try {
+            return context.getSharedPreferences(
+                    BuglePrefs.SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE);
+        } catch (IllegalStateException directBoot) {
+            return context.createDeviceProtectedStorageContext().getSharedPreferences(
+                    BuglePrefs.SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE);
+        }
+    }
+
+    @NonNull
+    public static String getUiStyle(@NonNull Context context) {
+        String val = getPrefs(context).getString(KEY_UI_STYLE, UI_STYLE_EXPRESSIVE);
+        return UI_STYLE_SOFT_DEPTH.equals(val) ? UI_STYLE_SOFT_DEPTH : UI_STYLE_EXPRESSIVE;
+    }
+
+    public static boolean isSoftDepthStyle(@NonNull Context context) {
+        return UI_STYLE_SOFT_DEPTH.equals(getUiStyle(context));
+    }
+
+    public static void setUiStyle(@NonNull Context context, @NonNull String style) {
+        String normalized =
+                UI_STYLE_SOFT_DEPTH.equals(style) ? UI_STYLE_SOFT_DEPTH : UI_STYLE_EXPRESSIVE;
+        getPrefs(context).edit().putString(KEY_UI_STYLE, normalized).apply();
+    }
+
+    @NonNull
+    public static String toggleUiStyle(@NonNull Context context) {
+        String next = isSoftDepthStyle(context) ? UI_STYLE_EXPRESSIVE : UI_STYLE_SOFT_DEPTH;
+        setUiStyle(context, next);
+        return next;
+    }
+
+    public static boolean isAmoledDarkEnabled(@NonNull Context context) {
+        return getPrefs(context).getBoolean(KEY_AMOLED_DARK, false);
+    }
+
+    public static boolean isOtpDetectionEnabled(@NonNull Context context) {
+        return getPrefs(context).getBoolean(KEY_OTP_DETECT, true);
+    }
+
+    public static boolean isQuickRepliesEnabled(@NonNull Context context) {
+        return getPrefs(context).getBoolean(KEY_QUICK_REPLIES_ENABLED, true);
+    }
+
+    @NonNull
+    public static List<String> getQuickReplies(@NonNull Context context) {
+        String raw = getPrefs(context).getString(KEY_QUICK_REPLIES_LIST, DEFAULT_QUICK_REPLIES);
+        if (TextUtils.isEmpty(raw)) {
+            raw = DEFAULT_QUICK_REPLIES;
+        }
+        List<String> out = new ArrayList<>();
+        for (String part : raw.split("[|\n]+")) {
+            String trimmed = part.trim();
+            if (!TextUtils.isEmpty(trimmed)) {
+                out.add(trimmed);
+            }
+        }
+        if (out.isEmpty()) {
+            out.addAll(Arrays.asList(DEFAULT_QUICK_REPLIES.split("\\|")));
+        }
+        return out;
+    }
+
+    public static void setQuickReplies(@NonNull Context context, @Nullable String raw) {
+        SharedPreferences.Editor editor = getPrefs(context).edit();
+        if (TextUtils.isEmpty(raw) || TextUtils.isEmpty(raw.trim())) {
+            editor.remove(KEY_QUICK_REPLIES_LIST);
+        } else {
+            editor.putString(KEY_QUICK_REPLIES_LIST, raw.trim());
+        }
+        editor.apply();
+    }
+
+    @NonNull
+    public static List<String> getSpamKeywords(@NonNull Context context) {
+        String raw = getPrefs(context).getString(KEY_SPAM_KEYWORDS, DEFAULT_SPAM_KEYWORDS);
+        List<String> out = new ArrayList<>();
+        if (TextUtils.isEmpty(raw)) {
+            return out;
+        }
+        for (String part : raw.split("[,;\n]+")) {
+            String trimmed = part.trim().toLowerCase();
+            if (!TextUtils.isEmpty(trimmed)) {
+                out.add(trimmed);
+            }
+        }
+        return out;
+    }
+
+    public static void setSpamKeywords(@NonNull Context context, @Nullable String raw) {
+        SharedPreferences.Editor editor = getPrefs(context).edit();
+        if (TextUtils.isEmpty(raw) || TextUtils.isEmpty(raw.trim())) {
+            editor.putString(KEY_SPAM_KEYWORDS, "");
+        } else {
+            editor.putString(KEY_SPAM_KEYWORDS, raw.trim());
+        }
+        editor.apply();
+    }
+
+    @NonNull
+    public static Set<String> getPinnedConversationIds(@NonNull Context context) {
+        Set<String> stored = getPrefs(context).getStringSet(KEY_PINNED_CONVERSATIONS, null);
+        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    public static boolean isConversationPinned(
+            @NonNull Context context, @Nullable String conversationId) {
+        if (TextUtils.isEmpty(conversationId)) {
+            return false;
+        }
+        return getPinnedConversationIds(context).contains(conversationId);
+    }
+
+    public static boolean toggleConversationPinned(
+            @NonNull Context context, @Nullable String conversationId) {
+        if (TextUtils.isEmpty(conversationId)) {
+            return false;
+        }
+        Set<String> pinned = getPinnedConversationIds(context);
+        boolean nowPinned;
+        if (pinned.contains(conversationId)) {
+            pinned.remove(conversationId);
+            nowPinned = false;
+        } else {
+            pinned.add(conversationId);
+            nowPinned = true;
+        }
+        getPrefs(context).edit().putStringSet(KEY_PINNED_CONVERSATIONS, pinned).apply();
+        return nowPinned;
+    }
+}
