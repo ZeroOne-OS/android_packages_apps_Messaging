@@ -739,9 +739,20 @@ public class BugleNotifications {
                 notificationState.mNotificationBuilder.setLargeIcon(smallBitmap);
             }
 
-            addDownloadMmsAction(notifBuilder, wearableExtender, notificationState);
-            addZeroOneCopyOtpAction(notifBuilder, notificationState);
-            addWearableVoiceReplyAction(notifBuilder, wearableExtender, notificationState);
+            final String singleConvId = notificationState.mConversationIds != null
+                    && notificationState.mConversationIds.size() == 1
+                    ? notificationState.mConversationIds.first() : null;
+            final boolean isVaultLocked = singleConvId != null
+                    && ZeroOneMessagingPrefs.isConversationLocked(context, singleConvId);
+            if (isVaultLocked) {
+                notifBuilder.setContentTitle(context.getString(R.string.zo_msg_vault_notif_title));
+                notifBuilder.setContentText(context.getString(R.string.zo_msg_vault_notif_body));
+                notifBuilder.setStyle(null);
+            } else {
+                addDownloadMmsAction(notifBuilder, wearableExtender, notificationState);
+                addZeroOneCopyOtpAction(notifBuilder, notificationState);
+                addWearableVoiceReplyAction(notifBuilder, wearableExtender, notificationState);
+            }
         }
 
         // Apply the wearable options and build & post the notification

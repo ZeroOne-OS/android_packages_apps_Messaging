@@ -50,4 +50,82 @@
     <string name="zo_msg_spam_keywords_hint">Masukkan kata kunci dipisahkan koma atau baris baru</string>
     <string name="zo_msg_save">Simpan</string>
     <string name="zo_msg_reset">Reset</string>
+
+    <string name="zo_msg_filter_vault">Brankas</string>
+    <string name="zo_msg_vault_prompt_title">Buka Brankas Privat</string>
+    <string name="zo_msg_vault_prompt_subtitle">Verifikasi identitas untuk melihat SMS tersembunyi</string>
+    <string name="zo_msg_vault_auth_unavailable">Autentikasi biometrik tidak tersedia</string>
+    <string name="zo_msg_vault_notif_title">Brankas Privat</string>
+    <string name="zo_msg_vault_notif_body">Pesan tersembunyi baru</string>
+    <string name="zo_msg_action_lock_vault">Pindah ke Brankas Privat</string>
+    <string name="zo_msg_action_unlock_vault">Keluarkan dari Brankas Privat</string>
+    <string name="zo_msg_moved_to_vault">Dipindahkan ke Brankas Privat</string>
+    <string name="zo_msg_removed_from_vault">Dikeluarkan dari Brankas Privat</string>
+
+    <string name="zo_msg_copy_tracking_chip">Salin Resi · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Salin Kode · %1$s</string>
+    <string name="zo_msg_tracking_copied">Resi %1$s disalin</string>
+    <string name="zo_msg_code_copied">Kode %1$s disalin</string>
+
+    <string name="zo_msg_mark_all_read">Tandai semua dibaca</string>
+    <string name="zo_msg_marked_all_read">%1$d percakapan ditandai sudah dibaca</string>
+    <string name="zo_msg_none_unread">Semua percakapan sudah dibaca</string>
+
+    <string name="zo_msg_starred_title">Pesan berbintang</string>
+    <string name="zo_msg_starred_summary">Lihat pesan SMS yang disimpan</string>
+    <string name="zo_msg_starred_empty">Belum ada pesan berbintang.\nTekan tahan gelembung chat lalu pilih Bintang.</string>
+    <string name="zo_msg_star">Bintang</string>
+    <string name="zo_msg_unstar">Hapus bintang</string>
+    <string name="zo_msg_starred_added">Pesan ditandai bintang</string>
+    <string name="zo_msg_starred_removed">Bintang dihapus</string>
+    <string name="zo_msg_copy">Salin</string>
+    <string name="zo_msg_copied">Disalin ke papan klip</string>
+
+    <string name="zo_msg_undo_sending">Mengirim dalam %1$dd…</string>
+    <string name="zo_msg_undo">Batal</string>
+    <string name="zo_msg_send_cancelled">Pengiriman pesan dibatalkan</string>
+
+    <string name="zo_msg_schedule_sms">Jadwalkan SMS</string>
+    <string name="zo_msg_schedule_sim_subject">Pilih SIM / Tambah subjek</string>
+    <string name="zo_msg_schedule_choose">Opsi kirim</string>
+    <string name="zo_msg_schedule_empty_text">Ketik pesan dulu sebelum menjadwalkan</string>
+    <string name="zo_msg_schedule_past_time">Pilih tanggal dan jam di masa depan</string>
+    <string name="zo_msg_scheduled_confirm">SMS dijadwalkan untuk %1$s</string>
+    <string name="zo_msg_scheduled_title">Pesan terjadwal</string>
+    <string name="zo_msg_scheduled_summary">%1$d menunggu</string>
+    <string name="zo_msg_scheduled_empty">Tidak ada pesan terjadwal</string>
+    <string name="zo_msg_scheduled_cancel_confirm">Batalkan SMS terjadwal ke %1$s?</string>
+    <string name="zo_msg_scheduled_cancelled">SMS terjadwal dibatalkan</string>
+
+    <string name="zo_msg_open_whatsapp">Buka di WhatsApp</string>
+    <string name="zo_msg_open_telegram">Buka di Telegram</string>
+    <string name="zo_msg_invalid_phone">Nomor telepon tidak valid</string>
+    <string name="zo_msg_app_not_available">Aplikasi atau browser tidak tersedia</string>
+
+    <string name="zo_msg_auto_delete_otp_title">Hapus otomatis OTP lama</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Jangan pernah</item>
+        <item>Setelah 24 jam</item>
+        <item>Setelah 7 hari</item>
+    </string-array>
+
+    <string name="zo_msg_auto_archive_spam_title">Bisukan &amp; arsipkan spam otomatis</string>
+    <string name="zo_msg_auto_archive_spam_summary">Otomatis arsipkan tanpa suara SMS yang cocok dengan kata kunci spam</string>
+
+    <string name="zo_msg_undo_send_title">Jeda batal kirim (Undo)</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Mati (kirim langsung)</item>
+        <item>3 detik</item>
+        <item>5 detik</item>
+    </string-array>
+
+    <string name="zo_msg_cat_backup">Cadangan &amp; alat</string>
+    <string name="zo_msg_backup_export_title">Cadangkan SMS ke JSON</string>
+    <string name="zo_msg_backup_export_summary">Ekspor seluruh SMS lokal ke file JSON</string>
+    <string name="zo_msg_backup_import_title">Pulihkan SMS dari JSON</string>
+    <string name="zo_msg_backup_import_summary">Impor SMS tanpa duplikat dari file cadangan ZeroOne</string>
+    <string name="zo_msg_backup_exported">%1$d pesan SMS berhasil diekspor</string>
+    <string name="zo_msg_backup_imported">%1$d pesan SMS berhasil dipulihkan</string>
+    <string name="zo_msg_backup_failed">Gagal mencadangkan/memulihkan SMS</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
 </resources>

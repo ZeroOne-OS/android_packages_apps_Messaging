@@ -503,21 +503,31 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         }
 
         if (mZeroOneOtpChip != null) {
-            String otpCode = ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx)
-                    ? ZeroOneOtpDetector.extractOtp(snippetText)
+            ZeroOneOtpDetector.SmartAction action = ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx)
+                    ? ZeroOneOtpDetector.extractSmartAction(snippetText)
                     : null;
-            if (!TextUtils.isEmpty(otpCode)) {
-                final String codeToCopy = otpCode;
+            if (action != null) {
+                final ZeroOneOtpDetector.SmartAction smartAction = action;
                 final String convId = mData.getConversationId();
-                mZeroOneOtpChip.setText(ctx.getString(R.string.zo_msg_copy_otp_chip, codeToCopy));
+                int labelRes;
+                if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP) {
+                    labelRes = R.string.zo_msg_copy_otp_chip;
+                } else if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_TRACKING) {
+                    labelRes = R.string.zo_msg_copy_tracking_chip;
+                } else {
+                    labelRes = R.string.zo_msg_copy_booking_chip;
+                }
+                mZeroOneOtpChip.setText(ctx.getString(labelRes, smartAction.code));
                 mZeroOneOtpChip.setTextColor(
                         ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
                 mZeroOneOtpChip.setBackground(
                         ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
                 mZeroOneOtpChip.setOnClickListener(v -> {
                     ZeroOneMessagingStyleEngine.animateBounce(v);
-                    ZeroOneOtpDetector.copyOtpToClipboard(ctx, codeToCopy);
-                    if (!TextUtils.isEmpty(convId) && !mData.getIsRead()) {
+                    ZeroOneOtpDetector.copySmartCodeToClipboard(ctx, smartAction);
+                    if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP
+                            && !TextUtils.isEmpty(convId)
+                            && !mData.getIsRead()) {
                         MarkAsReadAction.markAsRead(convId);
                     }
                 });

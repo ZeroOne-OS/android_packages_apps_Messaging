@@ -58,4 +58,93 @@
     <string name="zo_msg_spam_keywords_hint">Enter keywords separated by commas or new lines</string>
     <string name="zo_msg_save">Save</string>
     <string name="zo_msg_reset">Reset</string>
+
+    <!-- ZeroOne Messages 2.0 Pro Features -->
+    <string name="zo_msg_filter_vault">Vault</string>
+    <string name="zo_msg_vault_prompt_title">Unlock Private Vault</string>
+    <string name="zo_msg_vault_prompt_subtitle">Authenticate to view hidden SMS conversations</string>
+    <string name="zo_msg_vault_auth_unavailable">Biometric authentication unavailable</string>
+    <string name="zo_msg_vault_notif_title">Private Vault</string>
+    <string name="zo_msg_vault_notif_body">New hidden message</string>
+    <string name="zo_msg_action_lock_vault">Move to Private Vault</string>
+    <string name="zo_msg_action_unlock_vault">Remove from Private Vault</string>
+    <string name="zo_msg_moved_to_vault">Moved to Private Vault</string>
+    <string name="zo_msg_removed_from_vault">Removed from Private Vault</string>
+
+    <string name="zo_msg_copy_tracking_chip">Copy Resi · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Copy Code · %1$s</string>
+    <string name="zo_msg_tracking_copied">Tracking %1$s copied</string>
+    <string name="zo_msg_code_copied">Code %1$s copied</string>
+
+    <string name="zo_msg_mark_all_read">Mark all read</string>
+    <string name="zo_msg_marked_all_read">Marked %1$d conversations as read</string>
+    <string name="zo_msg_none_unread">All conversations are already read</string>
+
+    <string name="zo_msg_starred_title">Starred messages</string>
+    <string name="zo_msg_starred_summary">View bookmarked SMS messages</string>
+    <string name="zo_msg_starred_empty">No starred messages yet.\nLong-press a message bubble and tap Star.</string>
+    <string name="zo_msg_star">Star</string>
+    <string name="zo_msg_unstar">Unstar</string>
+    <string name="zo_msg_starred_added">Message starred</string>
+    <string name="zo_msg_starred_removed">Removed from starred</string>
+    <string name="zo_msg_copy">Copy</string>
+    <string name="zo_msg_copied">Copied to clipboard</string>
+
+    <string name="zo_msg_undo_sending">Sending in %1$ds…</string>
+    <string name="zo_msg_undo">Undo</string>
+    <string name="zo_msg_send_cancelled">Message send cancelled</string>
+
+    <string name="zo_msg_schedule_sms">Schedule SMS</string>
+    <string name="zo_msg_schedule_sim_subject">Switch SIM / Add subject</string>
+    <string name="zo_msg_schedule_choose">Send options</string>
+    <string name="zo_msg_schedule_empty_text">Type a message first to schedule it</string>
+    <string name="zo_msg_schedule_past_time">Please choose a future date and time</string>
+    <string name="zo_msg_scheduled_confirm">SMS scheduled for %1$s</string>
+    <string name="zo_msg_scheduled_title">Scheduled messages</string>
+    <string name="zo_msg_scheduled_summary">%1$d pending</string>
+    <string name="zo_msg_scheduled_empty">No scheduled messages</string>
+    <string name="zo_msg_scheduled_cancel_confirm">Cancel scheduled SMS to %1$s?</string>
+    <string name="zo_msg_scheduled_cancelled">Scheduled SMS cancelled</string>
+
+    <string name="zo_msg_open_whatsapp">Open in WhatsApp</string>
+    <string name="zo_msg_open_telegram">Open in Telegram</string>
+    <string name="zo_msg_invalid_phone">Valid phone number not available</string>
+    <string name="zo_msg_app_not_available">App or browser not available</string>
+
+    <string name="zo_msg_auto_delete_otp_title">Auto-delete old OTPs</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Never</item>
+        <item>After 24 hours</item>
+        <item>After 7 days</item>
+    </string-array>
+    <string-array name="zo_msg_auto_delete_otp_values" translatable="false">
+        <item>0</item>
+        <item>24</item>
+        <item>168</item>
+    </string-array>
+
+    <string name="zo_msg_auto_archive_spam_title">Auto-silence &amp; archive spam</string>
+    <string name="zo_msg_auto_archive_spam_summary">Silently archive incoming SMS matching spam keywords</string>
+
+    <string name="zo_msg_undo_send_title">Undo send delay</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Off (send immediately)</item>
+        <item>3 seconds</item>
+        <item>5 seconds</item>
+    </string-array>
+    <string-array name="zo_msg_undo_send_values" translatable="false">
+        <item>0</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+
+    <string name="zo_msg_cat_backup">Backup &amp; tools</string>
+    <string name="zo_msg_backup_export_title">Backup SMS to JSON</string>
+    <string name="zo_msg_backup_export_summary">Export all local SMS messages to a JSON file</string>
+    <string name="zo_msg_backup_import_title">Restore SMS from JSON</string>
+    <string name="zo_msg_backup_import_summary">Import non-duplicate SMS from a ZeroOne backup file</string>
+    <string name="zo_msg_backup_exported">Exported %1$d SMS messages</string>
+    <string name="zo_msg_backup_imported">Restored %1$d SMS messages</string>
+    <string name="zo_msg_backup_failed">Backup/restore failed</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
 </resources>

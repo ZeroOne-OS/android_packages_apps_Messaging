@@ -42,6 +42,44 @@
             android:layout_width="match_parent"
             android:layout_height="8dp" />
 
+        <!-- ZeroOne Undo Send Countdown Bar -->
+        <LinearLayout
+            android:id="@+id/zo_undo_send_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/zo_undo_send_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/zo_undo_send_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/zo_msg_undo"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- ZeroOne 1-Tap Quick Reply Chips Bar -->
         <HorizontalScrollView
             android:id="@+id/zo_quick_replies_scroll"
@@ -139,6 +177,24 @@
                         android:paddingTop="@dimen/compose_message_attachment_padding_topBottom"
                         android:paddingBottom="@dimen/compose_message_attachment_padding_topBottom"
                         android:contentDescription="@string/attachMediaButtonContentDescription" />
+
+                    <TextView
+                        android:id="@+id/zo_sim_quick_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginEnd="6dp"
+                        android:clickable="true"
+                        android:ellipsize="end"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:maxWidth="84dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <com.android.messaging.ui.PlainTextEditText
                         android:id="@+id/compose_message_text"

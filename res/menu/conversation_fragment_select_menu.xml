@@ -42,6 +42,11 @@
         appcompat:showAsAction="collapseActionView|always"/>
 
     <item
+        android:id="@+id/action_zo_star_message"
+        android:title="@string/zo_msg_star"
+        appcompat:showAsAction="never"/>
+
+    <item
         android:id="@+id/details_menu"
         android:title="@string/message_context_menu_view_details"
         android:icon="@drawable/ic_info_light"

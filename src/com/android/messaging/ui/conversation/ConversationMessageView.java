@@ -30,6 +30,7 @@ import android.text.format.Formatter;
 import android.text.style.URLSpan;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -662,19 +663,28 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             return;
         }
         final Context ctx = getContext();
-        String otpCode = (mData.getIsIncoming() && ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx))
-                ? ZeroOneOtpDetector.extractOtp(mData.getText())
-                : null;
-        if (!TextUtils.isEmpty(otpCode)) {
-            final String codeToCopy = otpCode;
-            mZeroOneBubbleOtpChip.setText(ctx.getString(R.string.zo_msg_copy_otp_chip, codeToCopy));
+        ZeroOneOtpDetector.SmartAction action =
+                (mData.getIsIncoming() && ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx))
+                        ? ZeroOneOtpDetector.extractSmartAction(mData.getText())
+                        : null;
+        if (action != null) {
+            final ZeroOneOtpDetector.SmartAction smartAction = action;
+            int labelRes;
+            if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP) {
+                labelRes = R.string.zo_msg_copy_otp_chip;
+            } else if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_TRACKING) {
+                labelRes = R.string.zo_msg_copy_tracking_chip;
+            } else {
+                labelRes = R.string.zo_msg_copy_booking_chip;
+            }
+            mZeroOneBubbleOtpChip.setText(ctx.getString(labelRes, smartAction.code));
             mZeroOneBubbleOtpChip.setTextColor(
                     ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
             mZeroOneBubbleOtpChip.setBackground(
                     ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
             mZeroOneBubbleOtpChip.setOnClickListener(v -> {
                 ZeroOneMessagingStyleEngine.animateBounce(v);
-                ZeroOneOtpDetector.copyOtpToClipboard(ctx, codeToCopy);
+                ZeroOneOtpDetector.copySmartCodeToClipboard(ctx, smartAction);
             });
             mZeroOneBubbleOtpChip.setVisibility(View.VISIBLE);
         } else {
@@ -1009,6 +1019,10 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
 
         mMessageTextView.setTextColor(messageColor);
         mMessageTextView.setLinkTextColor(messageColor);
+        float basePx = getResources().getDimension(R.dimen.conversation_message_text_size);
+        mMessageTextView.setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                basePx * ZeroOneMessagingPrefs.getChatFontScale(ctx));
         mSubjectText.setTextColor(messageColor);
         mTitleTextView.setTextColor(messageColor);
         mMmsInfoTextView.setTextColor(secondaryColor);

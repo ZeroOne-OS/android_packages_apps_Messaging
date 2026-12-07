@@ -18,6 +18,7 @@ package com.android.messaging.ui.conversationlist;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Rect;
@@ -55,6 +56,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.messaging.R;
 import com.android.messaging.datamodel.DataModel;
+import com.android.messaging.datamodel.action.MarkAsReadAction;
 import com.android.messaging.datamodel.binding.Binding;
 import com.android.messaging.datamodel.binding.BindingBase;
 import com.android.messaging.datamodel.data.ConversationListData;
@@ -70,6 +72,9 @@ import com.android.messaging.util.UiUtils;
 import com.android.messaging.zeroone.ZeroOneFilteredCursorWrapper;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+import com.android.messaging.zeroone.ZeroOneOtpPruner;
+import com.android.messaging.zeroone.ZeroOneStarredMessagesActivity;
+import com.android.messaging.zeroone.ZeroOneVaultHelper;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import java.util.ArrayList;
@@ -113,6 +118,9 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     @Nullable private TextView mChipOtp;
     @Nullable private TextView mChipPersonal;
     @Nullable private TextView mChipSpam;
+    @Nullable private TextView mChipVault;
+    @Nullable private TextView mChipStarred;
+    @Nullable private TextView mChipMarkRead;
 
     // Saved Instance State Data - only for temporal data which is nice to maintain but not
     // critical for correctness.
@@ -156,6 +164,9 @@ public class ConversationListFragment extends Fragment implements ConversationLi
 
         mHost = (ConversationListFragmentHost) getActivity();
         setScrolledToNewestConversationIfNeeded();
+        if (getContext() != null && !mArchiveMode && !mForwardMessageMode) {
+            ZeroOneOtpPruner.maybePruneAsync(getContext());
+        }
 
         updateUi();
     }
@@ -379,13 +390,76 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             mChipOtp = rootView.findViewById(R.id.zo_msg_chip_otp);
             mChipPersonal = rootView.findViewById(R.id.zo_msg_chip_personal);
             mChipSpam = rootView.findViewById(R.id.zo_msg_chip_spam);
+            mChipVault = rootView.findViewById(R.id.zo_msg_chip_vault);
+            mChipStarred = rootView.findViewById(R.id.zo_msg_chip_starred);
+            mChipMarkRead = rootView.findViewById(R.id.zo_msg_chip_mark_read);
 
             bindCategoryChip(mChipAll, ZeroOneFilteredCursorWrapper.FILTER_ALL);
             bindCategoryChip(mChipUnread, ZeroOneFilteredCursorWrapper.FILTER_UNREAD);
             bindCategoryChip(mChipOtp, ZeroOneFilteredCursorWrapper.FILTER_OTP);
             bindCategoryChip(mChipPersonal, ZeroOneFilteredCursorWrapper.FILTER_PERSONAL);
             bindCategoryChip(mChipSpam, ZeroOneFilteredCursorWrapper.FILTER_SPAM);
+
+            if (mChipVault != null) {
+                mChipVault.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    if (mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_VAULT) {
+                        mZeroOneFilterMode = ZeroOneFilteredCursorWrapper.FILTER_ALL;
+                        updateCategoryChipStyles();
+                        applyZeroOneFilter();
+                    } else {
+                        ZeroOneVaultHelper.authenticate(ctx, () -> {
+                            mZeroOneFilterMode = ZeroOneFilteredCursorWrapper.FILTER_VAULT;
+                            updateCategoryChipStyles();
+                            applyZeroOneFilter();
+                        });
+                    }
+                });
+            }
+            if (mChipStarred != null) {
+                mChipStarred.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    startActivity(new Intent(ctx, ZeroOneStarredMessagesActivity.class));
+                });
+            }
+            if (mChipMarkRead != null) {
+                mChipMarkRead.setOnClickListener(v -> {
+                    ZeroOneMessagingStyleEngine.animateBounce(v);
+                    markAllConversationsRead(ctx);
+                });
+            }
             updateCategoryChipStyles();
+        }
+    }
+
+    private void markAllConversationsRead(@NonNull Context ctx) {
+        if (mRawCursor == null || mRawCursor.isClosed()) {
+            Toast.makeText(ctx, R.string.zo_msg_none_unread, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int marked = 0;
+        int savedPos = mRawCursor.getPosition();
+        ConversationListItemData item = new ConversationListItemData();
+        int count = mRawCursor.getCount();
+        for (int i = 0; i < count; i++) {
+            if (!mRawCursor.moveToPosition(i)) {
+                continue;
+            }
+            item.bind(mRawCursor);
+            if (!item.getIsRead() && !TextUtils.isEmpty(item.getConversationId())) {
+                MarkAsReadAction.markAsRead(item.getConversationId());
+                marked++;
+            }
+        }
+        if (savedPos >= -1 && savedPos <= count) {
+            mRawCursor.moveToPosition(savedPos);
+        }
+        if (marked > 0) {
+            Toast.makeText(
+                    ctx, getString(R.string.zo_msg_marked_all_read, marked), Toast.LENGTH_SHORT)
+                    .show();
+        } else {
+            Toast.makeText(ctx, R.string.zo_msg_none_unread, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -418,6 +492,10 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                 mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_PERSONAL);
         styleCategoryChip(ctx, mChipSpam,
                 mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_SPAM);
+        styleCategoryChip(ctx, mChipVault,
+                mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_VAULT);
+        styleCategoryChip(ctx, mChipStarred, false);
+        styleCategoryChip(ctx, mChipMarkRead, false);
     }
 
     private static void styleCategoryChip(
@@ -470,6 +548,12 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     @Override
     public void onPause() {
         super.onPause();
+        // Auto-lock Private Vault when leaving the inbox
+        if (mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_VAULT) {
+            mZeroOneFilterMode = ZeroOneFilteredCursorWrapper.FILTER_ALL;
+            updateCategoryChipStyles();
+            applyZeroOneFilter();
+        }
         mListState = mRecyclerView.getLayoutManager().onSaveInstanceState();
         mListBinding.getData().setScrolledToNewestConversation(false);
     }

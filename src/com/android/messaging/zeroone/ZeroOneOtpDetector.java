@@ -39,6 +39,34 @@ public final class ZeroOneOtpDetector {
     private static final Pattern DIGIT_CODE_PATTERN = Pattern.compile(
             "(?<![\\d.,+\\-/])(\\d{4,8})(?![\\d.,\\-/])");
 
+    // Indonesian courier tracking / resi patterns (SPX, J&T, JNE, SiCepat, AnterAja, TIKI, Pos)
+    private static final Pattern TRACKING_KEYWORD_PATTERN = Pattern.compile(
+            "(?i)\\b(resi|awb|tracking|no\\.?\\s*resi|nomor\\s+resi|lacak|paket|pengiriman|kurir|"
+                    + "jne|j&t|jnt|sicepat|spx|shopee\\s*express|anteraja|tiki|ninja)\\b");
+    private static final Pattern TRACKING_CODE_PATTERN = Pattern.compile(
+            "(?i)\\b((?:SPXID|JX|JP|JD|CM|TLJR|SOC|ID)[A-Z0-9]{7,18}|[A-Z]{2,4}\\d{8,16})\\b");
+
+    // Virtual Account / Payment / Booking codes
+    private static final Pattern BOOKING_KEYWORD_PATTERN = Pattern.compile(
+            "(?i)\\b(virtual\\s+account|no\\.?\\s*va|kode\\s+bayar|kode\\s+booking|booking\\s+code|"
+                    + "payment\\s+code|kode\\s+pembayaran|briva|billing|pnr)\\b");
+    private static final Pattern BOOKING_CODE_PATTERN = Pattern.compile(
+            "(?i)(?:[:\\s#])([A-Z0-9]{6,18})(?:$|[\\s.),!?])");
+
+    public static final class SmartAction {
+        public static final int TYPE_OTP = 1;
+        public static final int TYPE_TRACKING = 2;
+        public static final int TYPE_BOOKING = 3;
+
+        public final int type;
+        @NonNull public final String code;
+
+        public SmartAction(int type, @NonNull String code) {
+            this.type = type;
+            this.code = code;
+        }
+    }
+
     private ZeroOneOtpDetector() {}
 
     /**
@@ -89,6 +117,65 @@ public final class ZeroOneOtpDetector {
             return candidate;
         }
         return null;
+    }
+
+    /**
+     * Unified smart extractor: detects OTP first, then courier tracking/resi numbers,
+     * then Virtual Account / booking / payment codes.
+     */
+    @Nullable
+    public static SmartAction extractSmartAction(@Nullable CharSequence body) {
+        if (TextUtils.isEmpty(body)) {
+            return null;
+        }
+        String otp = extractOtp(body);
+        if (otp != null) {
+            return new SmartAction(SmartAction.TYPE_OTP, otp);
+        }
+        String text = body.toString();
+        if (TRACKING_KEYWORD_PATTERN.matcher(text).find()) {
+            Matcher m = TRACKING_CODE_PATTERN.matcher(text);
+            if (m.find() && m.group(1) != null) {
+                return new SmartAction(SmartAction.TYPE_TRACKING, m.group(1).toUpperCase(Locale.US));
+            }
+        }
+        if (BOOKING_KEYWORD_PATTERN.matcher(text).find()) {
+            Matcher m = BOOKING_CODE_PATTERN.matcher(text);
+            while (m.find()) {
+                String c = m.group(1);
+                if (c != null && hasDigit(c) && c.length() >= 6) {
+                    return new SmartAction(SmartAction.TYPE_BOOKING, c.toUpperCase(Locale.US));
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasDigit(@NonNull String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (Character.isDigit(s.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void copySmartCodeToClipboard(
+            @NonNull Context context, @NonNull SmartAction action) {
+        if (action.type == SmartAction.TYPE_OTP) {
+            copyOtpToClipboard(context, action.code);
+            return;
+        }
+        ClipboardManager clipboard =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return;
+        }
+        clipboard.setPrimaryClip(ClipData.newPlainText("Code", action.code));
+        int toastRes = action.type == SmartAction.TYPE_TRACKING
+                ? R.string.zo_msg_tracking_copied
+                : R.string.zo_msg_code_copied;
+        Toast.makeText(context, context.getString(toastRes, action.code), Toast.LENGTH_SHORT).show();
     }
 
     /**

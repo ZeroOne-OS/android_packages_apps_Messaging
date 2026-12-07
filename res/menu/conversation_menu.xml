@@ -40,6 +40,24 @@
         appcompat:showAsAction="never"/>
 
     <item
+        android:id="@+id/action_zo_toggle_vault"
+        android:orderInCategory="96"
+        android:title="@string/zo_msg_action_lock_vault"
+        appcompat:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_zo_whatsapp"
+        android:orderInCategory="97"
+        android:title="@string/zo_msg_open_whatsapp"
+        appcompat:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_zo_telegram"
+        android:orderInCategory="98"
+        android:title="@string/zo_msg_open_telegram"
+        appcompat:showAsAction="never"/>
+
+    <item
         android:id="@+id/action_people_and_options"
         android:orderInCategory="100"
         android:title="@string/action_people_and_options"

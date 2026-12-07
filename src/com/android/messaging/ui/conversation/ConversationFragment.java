@@ -47,6 +47,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -108,7 +109,9 @@ import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.TextUtil;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneDirectChatHelper;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs.StarredMessage;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -289,6 +292,16 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             // unclear which attachment to pick when we make this context menu at the message level
             // instead of the part level
             menu.findItem(R.id.copy_text).setVisible(data.getCanCopyMessageToClipboard());
+            MenuItem starItem = menu.findItem(R.id.action_zo_star_message);
+            if (starItem != null) {
+                boolean canStar = data.hasText();
+                starItem.setVisible(canStar);
+                if (canStar && getContext() != null) {
+                    boolean alreadyStarred =
+                            ZeroOneMessagingPrefs.isMessageStarred(getContext(), data.getMessageId());
+                    starItem.setTitle(alreadyStarred ? R.string.zo_msg_unstar : R.string.zo_msg_star);
+                }
+            }
 
             return true;
         }
@@ -338,6 +351,26 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                         .getSystemService(Context.CLIPBOARD_SERVICE);
                 clipboard.setPrimaryClip(
                         ClipData.newPlainText(null /* label */, data.getText()));
+                mHost.dismissActionMode();
+                return true;
+            } else if (itemId == R.id.action_zo_star_message) {
+                if (getContext() != null && data.hasText()) {
+                    String sender = !TextUtils.isEmpty(data.getSenderDisplayName())
+                            ? data.getSenderDisplayName()
+                            : mBinding.getData().getConversationName();
+                    StarredMessage sm = new StarredMessage(
+                            data.getMessageId(),
+                            mConversationId,
+                            sender != null ? sender : "",
+                            data.getText(),
+                            data.getReceivedTimeStamp());
+                    boolean nowStarred =
+                            ZeroOneMessagingPrefs.toggleStarredMessage(getContext(), sm);
+                    android.widget.Toast.makeText(
+                            getContext(),
+                            nowStarred ? R.string.zo_msg_starred_added : R.string.zo_msg_starred_removed,
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
                 mHost.dismissActionMode();
                 return true;
             } else if (itemId == R.id.details_menu) {
@@ -513,6 +546,33 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         manager.setReverseLayout(false);
         mRecyclerView.setHasFixedSize(true);
         mRecyclerView.setLayoutManager(manager);
+
+        // ZeroOne Pinch-to-Zoom chat bubble font size
+        final ScaleGestureDetector scaleDetector = new ScaleGestureDetector(
+                requireContext(),
+                new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(ScaleGestureDetector detector) {
+                        Context ctx = getContext();
+                        if (ctx == null) {
+                            return false;
+                        }
+                        float current = ZeroOneMessagingPrefs.getChatFontScale(ctx);
+                        float updated = current * detector.getScaleFactor();
+                        ZeroOneMessagingPrefs.setChatFontScale(ctx, updated);
+                        if (mAdapter != null) {
+                            mAdapter.notifyDataSetChanged();
+                        }
+                        return true;
+                    }
+                });
+        mRecyclerView.setOnTouchListener((v, event) -> {
+            if (event.getPointerCount() >= 2) {
+                scaleDetector.onTouchEvent(event);
+                return true;
+            }
+            return false;
+        });
         mRecyclerView.setItemAnimator(new DefaultItemAnimator() {
             private final List<ViewHolder> mAddAnimations = new ArrayList<>();
             private PopupTransitionAnimation mPopupTransitionAnimation;
@@ -766,6 +826,24 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                     getContext(), mConversationId);
             pinItem.setTitle(pinned ? R.string.zo_msg_action_unpin : R.string.zo_msg_action_pin);
         }
+
+        final MenuItem vaultItem = menu.findItem(R.id.action_zo_toggle_vault);
+        if (vaultItem != null && getContext() != null) {
+            boolean locked = ZeroOneMessagingPrefs.isConversationLocked(
+                    getContext(), mConversationId);
+            vaultItem.setTitle(
+                    locked ? R.string.zo_msg_action_unlock_vault : R.string.zo_msg_action_lock_vault);
+        }
+
+        final boolean hasNumber = !TextUtils.isEmpty(data.getParticipantPhoneNumber());
+        final MenuItem waItem = menu.findItem(R.id.action_zo_whatsapp);
+        if (waItem != null) {
+            waItem.setVisible(hasNumber);
+        }
+        final MenuItem tgItem = menu.findItem(R.id.action_zo_telegram);
+        if (tgItem != null) {
+            tgItem.setVisible(hasNumber);
+        }
     }
 
     @Override
@@ -782,6 +860,31 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                 if (getActivity() != null) {
                     getActivity().invalidateOptionsMenu();
                 }
+            }
+            return true;
+        } else if (itemId == R.id.action_zo_toggle_vault) {
+            if (getContext() != null) {
+                boolean nowLocked = ZeroOneMessagingPrefs.toggleConversationLocked(
+                        getContext(), mConversationId);
+                android.widget.Toast.makeText(
+                        getContext(),
+                        nowLocked ? R.string.zo_msg_moved_to_vault : R.string.zo_msg_removed_from_vault,
+                        android.widget.Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    getActivity().invalidateOptionsMenu();
+                }
+            }
+            return true;
+        } else if (itemId == R.id.action_zo_whatsapp) {
+            if (getContext() != null) {
+                ZeroOneDirectChatHelper.openWhatsApp(
+                        getContext(), mBinding.getData().getParticipantPhoneNumber());
+            }
+            return true;
+        } else if (itemId == R.id.action_zo_telegram) {
+            if (getContext() != null) {
+                ZeroOneDirectChatHelper.openTelegram(
+                        getContext(), mBinding.getData().getParticipantPhoneNumber());
             }
             return true;
         } else if (itemId == R.id.action_people_and_options) {

@@ -16,6 +16,9 @@
  */
 package com.android.messaging.ui.conversation;
 
+import android.app.AlertDialog;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -31,6 +34,7 @@ import android.text.InputFilter;
 import android.text.InputFilter.LengthFilter;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.text.format.DateFormat;
 import android.text.format.Formatter;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
@@ -42,6 +46,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -79,9 +84,12 @@ import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+import com.android.messaging.zeroone.ZeroOneScheduledSmsManager;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -129,6 +137,31 @@ public class ComposeMessageView extends LinearLayout
     private TextView mMmsIndicator;
     @Nullable private View mQuickRepliesScroll;
     @Nullable private LinearLayout mQuickRepliesContainer;
+    @Nullable private View mUndoSendBar;
+    @Nullable private TextView mUndoSendLabel;
+    @Nullable private TextView mUndoSendBtn;
+    @Nullable private TextView mSimQuickPill;
+    private final Handler mUndoHandler = new Handler(Looper.getMainLooper());
+    private int mUndoRemainingSec = 0;
+    private boolean mUndoCheckSize = true;
+    private boolean mUndoPending = false;
+    private final Runnable mUndoTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (!mUndoPending) {
+                return;
+            }
+            mUndoRemainingSec--;
+            if (mUndoRemainingSec <= 0) {
+                mUndoPending = false;
+                hideUndoSendBar();
+                sendMessageInternal(mUndoCheckSize);
+            } else {
+                updateUndoSendLabel();
+                mUndoHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
     private SimIconView mSelfSendIcon;
     private ImageButton mSendButton;
     private View mSubjectView;
@@ -194,6 +227,7 @@ public class ComposeMessageView extends LinearLayout
      * Host calls this to unbind view
      */
     public void unbind() {
+        cancelUndoSend(false);
         mBinding.unbind();
         mHost = null;
         mInputManager.onDetach();
@@ -259,15 +293,12 @@ public class ComposeMessageView extends LinearLayout
         mSubjectView = findViewById(R.id.subject_view);
 
         mSendButton = findViewById(R.id.send_message_button);
-        mSendButton.setOnClickListener(clickView ->
-                sendMessageInternal(true /* checkMessageSize */));
+        mSendButton.setOnClickListener(clickView -> {
+            ZeroOneMessagingStyleEngine.animateBounce(clickView);
+            initiateSendWithOptionalUndo(true /* checkMessageSize */);
+        });
         mSendButton.setOnLongClickListener(arg0 -> {
-            boolean shown = mInputManager.toggleSimSelector(true /* animate */,
-                    getSelfSubscriptionListEntry());
-            hideAttachmentsWhenShowingSims(shown);
-            if (mHost.shouldShowSubjectEditor()) {
-                showSubjectEditor();
-            }
+            showZeroOneSendOptionsDialog();
             return true;
         });
         mSendButton.setAccessibilityDelegate(new AccessibilityDelegate() {
@@ -302,7 +333,180 @@ public class ComposeMessageView extends LinearLayout
         mMmsIndicator = findViewById(R.id.mms_indicator);
         mQuickRepliesScroll = findViewById(R.id.zo_quick_replies_scroll);
         mQuickRepliesContainer = findViewById(R.id.zo_quick_replies_container);
+        mUndoSendBar = findViewById(R.id.zo_undo_send_bar);
+        mUndoSendLabel = findViewById(R.id.zo_undo_send_label);
+        mUndoSendBtn = findViewById(R.id.zo_undo_send_btn);
+        mSimQuickPill = findViewById(R.id.zo_sim_quick_pill);
+        if (mUndoSendBtn != null) {
+            mUndoSendBtn.setOnClickListener(v -> cancelUndoSend(true));
+        }
+        if (mSimQuickPill != null) {
+            mSimQuickPill.setOnClickListener(v -> {
+                ZeroOneMessagingStyleEngine.animateBounce(v);
+                boolean shown = mInputManager.toggleSimSelector(true /* animate */,
+                        getSelfSubscriptionListEntry());
+                hideAttachmentsWhenShowingSims(shown);
+            });
+        }
         applyZeroOneComposerStyle();
+    }
+
+    private void initiateSendWithOptionalUndo(final boolean checkMessageSize) {
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        final int delaySec = ZeroOneMessagingPrefs.getUndoSendSeconds(ctx);
+        if (delaySec <= 0 || mUndoSendBar == null) {
+            sendMessageInternal(checkMessageSize);
+            return;
+        }
+        if (mUndoPending) {
+            // Second tap sends immediately
+            mUndoHandler.removeCallbacks(mUndoTicker);
+            mUndoPending = false;
+            hideUndoSendBar();
+            sendMessageInternal(checkMessageSize);
+            return;
+        }
+        mUndoPending = true;
+        mUndoCheckSize = checkMessageSize;
+        mUndoRemainingSec = delaySec;
+        mUndoSendBar.setBackground(
+                ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
+        if (mUndoSendLabel != null) {
+            mUndoSendLabel.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
+        }
+        if (mUndoSendBtn != null) {
+            mUndoSendBtn.setBackground(
+                    ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, false));
+            mUndoSendBtn.setTextColor(ZeroOneMessagingStyleEngine.getTextPrimary(ctx));
+        }
+        updateUndoSendLabel();
+        mUndoSendBar.setVisibility(VISIBLE);
+        mUndoHandler.removeCallbacks(mUndoTicker);
+        mUndoHandler.postDelayed(mUndoTicker, 1000L);
+    }
+
+    private void updateUndoSendLabel() {
+        if (mUndoSendLabel != null) {
+            final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+            mUndoSendLabel.setText(ctx.getString(R.string.zo_msg_undo_sending, mUndoRemainingSec));
+        }
+    }
+
+    private void hideUndoSendBar() {
+        if (mUndoSendBar != null) {
+            mUndoSendBar.setVisibility(GONE);
+        }
+    }
+
+    private void cancelUndoSend(boolean showToast) {
+        mUndoHandler.removeCallbacks(mUndoTicker);
+        if (mUndoPending) {
+            mUndoPending = false;
+            hideUndoSendBar();
+            if (showToast) {
+                final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+                Toast.makeText(ctx, R.string.zo_msg_send_cancelled, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void showZeroOneSendOptionsDialog() {
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        CharSequence[] items = new CharSequence[] {
+                ctx.getString(R.string.zo_msg_schedule_sms),
+                ctx.getString(R.string.zo_msg_schedule_sim_subject)
+        };
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.zo_msg_schedule_choose)
+                .setItems(items, (d, which) -> {
+                    if (which == 0) {
+                        openScheduleSmsPicker();
+                    } else {
+                        boolean shown = mInputManager.toggleSimSelector(true /* animate */,
+                                getSelfSubscriptionListEntry());
+                        hideAttachmentsWhenShowingSims(shown);
+                        if (mHost != null && mHost.shouldShowSubjectEditor()) {
+                            showSubjectEditor();
+                        }
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void openScheduleSmsPicker() {
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        final String text = mComposeEditText != null
+                ? mComposeEditText.getText().toString().trim() : "";
+        if (TextUtils.isEmpty(text)) {
+            Toast.makeText(ctx, R.string.zo_msg_schedule_empty_text, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final ConversationData convData = mConversationDataModel != null
+                && mConversationDataModel.isBound()
+                ? mConversationDataModel.getData() : null;
+        final String recipient = convData != null ? convData.getParticipantPhoneNumber() : null;
+        if (TextUtils.isEmpty(recipient)) {
+            Toast.makeText(ctx, R.string.zo_msg_invalid_phone, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String recipientName = convData.getConversationName();
+        final int subId = mHost != null
+                ? mHost.getConversationSelfSubId() : ParticipantData.DEFAULT_SELF_SUB_ID;
+
+        final Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MINUTE, 10);
+        new DatePickerDialog(ctx, (view, year, month, dayOfMonth) -> {
+            cal.set(Calendar.YEAR, year);
+            cal.set(Calendar.MONTH, month);
+            cal.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+            new TimePickerDialog(ctx, (timeView, hourOfDay, minute) -> {
+                cal.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                cal.set(Calendar.MINUTE, minute);
+                cal.set(Calendar.SECOND, 0);
+                long triggerAt = cal.getTimeInMillis();
+                if (triggerAt <= System.currentTimeMillis() + 5000L) {
+                    Toast.makeText(ctx, R.string.zo_msg_schedule_past_time, Toast.LENGTH_SHORT)
+                            .show();
+                    return;
+                }
+                ZeroOneScheduledSmsManager.scheduleSms(
+                        ctx, recipient, recipientName, subId, text, triggerAt);
+                if (mComposeEditText != null) {
+                    mComposeEditText.setText("");
+                }
+                String formatted = DateFormat.getMediumDateFormat(ctx).format(new Date(triggerAt))
+                        + " " + DateFormat.getTimeFormat(ctx).format(new Date(triggerAt));
+                Toast.makeText(
+                        ctx,
+                        ctx.getString(R.string.zo_msg_scheduled_confirm, formatted),
+                        Toast.LENGTH_LONG).show();
+            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE),
+                    DateFormat.is24HourFormat(ctx)).show();
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void updateZeroOneSimQuickPill() {
+        if (mSimQuickPill == null) {
+            return;
+        }
+        final Context ctx = mOriginalContext != null ? mOriginalContext : getContext();
+        final boolean showSim = mConversationDataModel != null
+                && mConversationDataModel.isBound()
+                && shouldShowSimSelector(mConversationDataModel.getData());
+        if (!showSim) {
+            mSimQuickPill.setVisibility(GONE);
+            return;
+        }
+        SubscriptionListEntry entry = getSelfSubscriptionListEntry();
+        String label = (entry != null && !TextUtils.isEmpty(entry.displayName))
+                ? entry.displayName
+                : ctx.getString(R.string.zo_msg_sim_pill, 1);
+        mSimQuickPill.setText(label);
+        mSimQuickPill.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
+        mSimQuickPill.setBackground(
+                ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
+        mSimQuickPill.setVisibility(VISIBLE);
     }
 
     private void applyZeroOneComposerStyle() {
@@ -422,7 +626,7 @@ public class ComposeMessageView extends LinearLayout
     @Override // TextView.OnEditorActionListener.onEditorAction
     public boolean onEditorAction(final TextView view, final int actionId, final KeyEvent event) {
         if (actionId == EditorInfo.IME_ACTION_SEND) {
-            sendMessageInternal(true /* checkMessageSize */);
+            initiateSendWithOptionalUndo(true /* checkMessageSize */);
             return true;
         }
         return false;
@@ -809,6 +1013,7 @@ public class ComposeMessageView extends LinearLayout
 
         // Update the text hint on the message box depending on the attachment type.
         updateQuickRepliesVisibility();
+        updateZeroOneSimQuickPill();
         final int attachmentCount = attachments.size();
         if (attachmentCount == 0) {
             final SubscriptionListEntry subscriptionListEntry =

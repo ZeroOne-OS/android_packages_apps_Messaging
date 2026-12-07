@@ -39,6 +39,8 @@ import com.android.messaging.datamodel.data.ParticipantData;
 import com.android.messaging.sms.MmsSmsUtils;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.OsUtil;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneOtpDetector;
 
 /**
  * Action used to "receive" an incoming message
@@ -89,8 +91,15 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
         messageValues.put(Sms.THREAD_ID, threadId);
         final boolean blocked = BugleDatabaseOperations.isBlockedDestination(
                 db, rawSender.getNormalizedDestination());
+        final String incomingText = messageValues.getAsString(Sms.BODY);
+        final boolean spamSilenced = !blocked
+                && ZeroOneMessagingPrefs.isAutoArchiveSpamEnabled(context)
+                && ZeroOneOtpDetector.isSuspectedSpam(context, address, incomingText);
+        final boolean autoArchive = blocked || spamSilenced;
         final String conversationId = BugleDatabaseOperations.
-                getOrCreateConversationFromRecipient(db, threadId, blocked, rawSender);
+                getOrCreateConversationFromRecipient(db, threadId, autoArchive, rawSender);
+        final boolean vaultLocked =
+                ZeroOneMessagingPrefs.isConversationLocked(context, conversationId);
 
         final boolean messageInFocusedConversation =
                 DataModel.get().isFocusedConversation(conversationId);
@@ -107,7 +116,7 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
             final boolean read = messageValues.getAsBoolean(Sms.Inbox.READ)
                     || messageInFocusedConversation;
             // If you have read it you have seen it
-            final boolean seen = read || messageInObservableConversation || blocked;
+            final boolean seen = read || messageInObservableConversation || autoArchive;
             messageValues.put(Sms.Inbox.READ, read ? Integer.valueOf(1) : Integer.valueOf(0));
 
             // incoming messages are marked as seen in the telephony db
@@ -150,7 +159,7 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
                 BugleDatabaseOperations.insertNewMessageInTransaction(db, message);
 
                 BugleDatabaseOperations.updateConversationMetadataInTransaction(db, conversationId,
-                        message.getMessageId(), message.getReceivedTimeStamp(), blocked,
+                        message.getMessageId(), message.getReceivedTimeStamp(), autoArchive,
                         conversationServiceCenter, true /* shouldAutoSwitchSelfId */);
 
                 final ParticipantData sender = ParticipantData.getFromId(db, participantId);
@@ -171,8 +180,11 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
                         + "secondary user.");
             }
         }
-        // Show a notification to let the user know a new message has arrived
-        BugleNotifications.update(false/*silent*/, conversationId, BugleNotifications.UPDATE_ALL);
+        // Show a notification unless silently auto-archived by ZeroOne Spam Shield
+        if (!spamSilenced) {
+            BugleNotifications.update(vaultLocked /* silent */, conversationId,
+                    BugleNotifications.UPDATE_ALL);
+        }
 
         MessagingContentProvider.notifyMessagesChanged(conversationId);
         MessagingContentProvider.notifyPartsChanged();

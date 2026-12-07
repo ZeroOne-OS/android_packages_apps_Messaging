@@ -23,14 +23,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -50,7 +53,12 @@ import com.android.messaging.util.BuglePrefs;
 import com.android.messaging.util.ChangeDefaultSmsAppHelper;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs.ScheduledSms;
+import com.android.messaging.zeroone.ZeroOneScheduledSmsManager;
+import com.android.messaging.zeroone.ZeroOneSmsBackupHelper;
+import com.android.messaging.zeroone.ZeroOneStarredMessagesActivity;
 
+import java.util.Date;
 import java.util.List;
 
 public class ApplicationSettingsActivity extends BugleActionBarActivity {
@@ -111,6 +119,15 @@ public class ApplicationSettingsActivity extends BugleActionBarActivity {
                     }
                 });
 
+        private final ActivityResultLauncher<String> mExportBackupLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.CreateDocument("application/json"),
+                        this::handleExportBackupUri);
+        private final ActivityResultLauncher<String[]> mImportBackupLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.OpenDocument(),
+                        this::handleImportBackupUri);
+
         public ApplicationSettingsFragment() {
             // Required empty constructor
         }
@@ -159,6 +176,132 @@ public class ApplicationSettingsActivity extends BugleActionBarActivity {
                     return true;
                 });
             }
+
+            Preference starredPref = findPreference("zo_msg_open_starred");
+            if (starredPref != null) {
+                starredPref.setOnPreferenceClickListener(p -> {
+                    startActivity(new Intent(requireContext(), ZeroOneStarredMessagesActivity.class));
+                    return true;
+                });
+            }
+
+            Preference scheduledPref = findPreference("zo_msg_scheduled_list");
+            if (scheduledPref != null) {
+                updateScheduledSummary(scheduledPref);
+                scheduledPref.setOnPreferenceClickListener(p -> {
+                    showScheduledMessagesDialog(scheduledPref);
+                    return true;
+                });
+            }
+
+            Preference exportPref = findPreference("zo_msg_backup_export");
+            if (exportPref != null) {
+                exportPref.setOnPreferenceClickListener(p -> {
+                    mExportBackupLauncher.launch("zeroone-sms-backup.json");
+                    return true;
+                });
+            }
+
+            Preference importPref = findPreference("zo_msg_backup_import");
+            if (importPref != null) {
+                importPref.setOnPreferenceClickListener(p -> {
+                    mImportBackupLauncher.launch(new String[] {"application/json", "*/*"});
+                    return true;
+                });
+            }
+        }
+
+        private void updateScheduledSummary(@NonNull Preference pref) {
+            Context ctx = requireContext();
+            List<ScheduledSms> list = ZeroOneMessagingPrefs.getScheduledSmsList(ctx);
+            if (list.isEmpty()) {
+                pref.setSummary(R.string.zo_msg_scheduled_empty);
+            } else {
+                pref.setSummary(getString(R.string.zo_msg_scheduled_summary, list.size()));
+            }
+        }
+
+        private void showScheduledMessagesDialog(@NonNull Preference pref) {
+            Context ctx = requireContext();
+            List<ScheduledSms> list = ZeroOneMessagingPrefs.getScheduledSmsList(ctx);
+            if (list.isEmpty()) {
+                Toast.makeText(ctx, R.string.zo_msg_scheduled_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            CharSequence[] labels = new CharSequence[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                ScheduledSms s = list.get(i);
+                String when = DateFormat.getMediumDateFormat(ctx).format(new Date(s.triggerAtMs))
+                        + " " + DateFormat.getTimeFormat(ctx).format(new Date(s.triggerAtMs));
+                labels[i] = s.recipientName + " (" + when + ")\n" + s.text;
+            }
+            new AlertDialog.Builder(ctx)
+                    .setTitle(R.string.zo_msg_scheduled_title)
+                    .setItems(labels, (d, which) -> {
+                        ScheduledSms target = list.get(which);
+                        new AlertDialog.Builder(ctx)
+                                .setMessage(getString(
+                                        R.string.zo_msg_scheduled_cancel_confirm,
+                                        target.recipientName))
+                                .setPositiveButton(android.R.string.ok, (d2, w2) -> {
+                                    ZeroOneScheduledSmsManager.cancelScheduledSms(ctx, target.id);
+                                    updateScheduledSummary(pref);
+                                    Toast.makeText(ctx, R.string.zo_msg_scheduled_cancelled,
+                                            Toast.LENGTH_SHORT).show();
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void handleExportBackupUri(@Nullable Uri uri) {
+            if (uri == null || getContext() == null) {
+                return;
+            }
+            final Context appCtx = getContext().getApplicationContext();
+            new Thread(() -> {
+                int count = ZeroOneSmsBackupHelper.exportToUri(appCtx, uri);
+                Activity act = getActivity();
+                if (act != null) {
+                    act.runOnUiThread(() -> {
+                        if (count >= 0) {
+                            Toast.makeText(
+                                    act,
+                                    act.getString(R.string.zo_msg_backup_exported, count),
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(act, R.string.zo_msg_backup_failed, Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
+                }
+            }, "ZeroOneSmsExport").start();
+        }
+
+        private void handleImportBackupUri(@Nullable Uri uri) {
+            if (uri == null || getContext() == null) {
+                return;
+            }
+            final Context appCtx = getContext().getApplicationContext();
+            new Thread(() -> {
+                int count = ZeroOneSmsBackupHelper.importFromUri(appCtx, uri);
+                Activity act = getActivity();
+                if (act != null) {
+                    act.runOnUiThread(() -> {
+                        if (count >= 0) {
+                            Toast.makeText(
+                                    act,
+                                    act.getString(R.string.zo_msg_backup_imported, count),
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(act, R.string.zo_msg_backup_failed, Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
+                }
+            }, "ZeroOneSmsImport").start();
         }
 
         private void updateSpamKeywordsSummary(@NonNull Preference pref) {

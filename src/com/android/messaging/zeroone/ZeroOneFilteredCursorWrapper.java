@@ -31,6 +31,7 @@ public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
     public static final int FILTER_OTP = 2;
     public static final int FILTER_PERSONAL = 3;
     public static final int FILTER_SPAM = 4;
+    public static final int FILTER_VAULT = 5;
 
     private final int[] mIndices;
     private int mPos = -1;
@@ -51,8 +52,12 @@ public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
         }
         String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.getDefault());
         Set<String> pinnedIds = ZeroOneMessagingPrefs.getPinnedConversationIds(context);
+        Set<String> lockedIds = ZeroOneMessagingPrefs.getLockedConversationIds(context);
 
-        if (filterMode == FILTER_ALL && TextUtils.isEmpty(query) && pinnedIds.isEmpty()) {
+        if (filterMode == FILTER_ALL
+                && TextUtils.isEmpty(query)
+                && pinnedIds.isEmpty()
+                && lockedIds.isEmpty()) {
             return source;
         }
 
@@ -68,6 +73,15 @@ public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
             }
             item.bind(source);
             String convId = item.getConversationId();
+            boolean isLocked = convId != null && lockedIds.contains(convId);
+            if (filterMode == FILTER_VAULT) {
+                if (!isLocked) {
+                    continue;
+                }
+            } else if (isLocked) {
+                // Hide Private Vault conversations from normal inbox views
+                continue;
+            }
             String name = item.getName() != null ? item.getName() : "";
             String snippet = item.getSnippetText() != null ? item.getSnippetText() : "";
             String number = item.getOtherParticipantNormalizedDestination() != null

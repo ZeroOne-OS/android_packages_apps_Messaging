@@ -51,6 +51,31 @@
             android:title="@string/zo_msg_otp_detect_title"
             app:iconSpaceReserved="false" />
 
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/zo_msg_auto_delete_otp_entries"
+            android:entryValues="@array/zo_msg_auto_delete_otp_values"
+            android:key="zo_msg_auto_delete_otp_hours"
+            android:summary="%s"
+            android:title="@string/zo_msg_auto_delete_otp_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="zo_msg_auto_archive_spam"
+            android:summary="@string/zo_msg_auto_archive_spam_summary"
+            android:title="@string/zo_msg_auto_archive_spam_title"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="3"
+            android:entries="@array/zo_msg_undo_send_entries"
+            android:entryValues="@array/zo_msg_undo_send_values"
+            android:key="zo_msg_undo_send_seconds"
+            android:summary="%s"
+            android:title="@string/zo_msg_undo_send_title"
+            app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="zo_msg_quick_replies_enabled"
@@ -67,6 +92,34 @@
         <Preference
             android:key="zo_msg_spam_keywords_edit"
             android:title="@string/zo_msg_spam_keywords_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/zo_msg_cat_backup"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="zo_msg_open_starred"
+            android:summary="@string/zo_msg_starred_summary"
+            android:title="@string/zo_msg_starred_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="zo_msg_scheduled_list"
+            android:title="@string/zo_msg_scheduled_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="zo_msg_backup_export"
+            android:summary="@string/zo_msg_backup_export_summary"
+            android:title="@string/zo_msg_backup_export_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="zo_msg_backup_import"
+            android:summary="@string/zo_msg_backup_import_summary"
+            android:title="@string/zo_msg_backup_import_title"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
