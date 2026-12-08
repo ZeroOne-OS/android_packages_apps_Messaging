@@ -42,7 +42,7 @@
         <item>soft_depth</item>
     </string-array>
     <string name="zo_msg_amoled_dark_title">AMOLED pure black</string>
-    <string name="zo_msg_amoled_dark_summary">Use true black background in dark mode</string>
+    <string name="zo_msg_amoled_dark_summary">Follows Settings › Dark theme › Pure black</string>
 
     <string name="zo_msg_cat_smart">ZeroOne smart messaging</string>
     <string name="zo_msg_otp_detect_title">Smart OTP detection</string>

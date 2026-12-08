@@ -42,7 +42,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         Trace.beginSection("ConversationListActivity.onCreate");
         setTheme(R.style.BugleTheme_ConversationListActivity);
         mAppliedUiStyle = ZeroOneMessagingPrefs.getUiStyle(this);
-        mAppliedAmoledDark = ZeroOneMessagingPrefs.isAmoledDarkEnabled(this);
+        mAppliedAmoledDark = ZeroOneMessagingStyleEngine.isAmoled(this);
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(ZeroOneMessagingStyleEngine.getCanvasColor(this));
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
@@ -72,7 +72,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     public void onResume() {
         super.onResume();
         String currentStyle = ZeroOneMessagingPrefs.getUiStyle(this);
-        boolean currentAmoled = ZeroOneMessagingPrefs.isAmoledDarkEnabled(this);
+        boolean currentAmoled = ZeroOneMessagingStyleEngine.isAmoled(this);
         if (!currentStyle.equals(mAppliedUiStyle) || currentAmoled != mAppliedAmoledDark) {
             mAppliedUiStyle = currentStyle;
             mAppliedAmoledDark = currentAmoled;

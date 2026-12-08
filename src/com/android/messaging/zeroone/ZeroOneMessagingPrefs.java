@@ -34,7 +34,6 @@ public final class ZeroOneMessagingPrefs {
     public static final String UI_STYLE_SOFT_DEPTH = "soft_depth";
 
     public static final String KEY_UI_STYLE = "zo_msg_ui_style";
-    public static final String KEY_AMOLED_DARK = "zo_msg_amoled_dark";
     public static final String KEY_OTP_DETECT = "zo_msg_otp_detect";
     public static final String KEY_AUTO_DELETE_OTP_HOURS = "zo_msg_auto_delete_otp_hours";
     public static final String KEY_AUTO_ARCHIVE_SPAM = "zo_msg_auto_archive_spam";
@@ -133,10 +132,6 @@ public final class ZeroOneMessagingPrefs {
         String next = isSoftDepthStyle(context) ? UI_STYLE_EXPRESSIVE : UI_STYLE_SOFT_DEPTH;
         setUiStyle(context, next);
         return next;
-    }
-
-    public static boolean isAmoledDarkEnabled(@NonNull Context context) {
-        return getPrefs(context).getBoolean(KEY_AMOLED_DARK, false);
     }
 
     public static boolean isOtpDetectionEnabled(@NonNull Context context) {

@@ -34,7 +34,7 @@
         <item>Soft Depth UI</item>
     </string-array>
     <string name="zo_msg_amoled_dark_title">Hitam pekat AMOLED</string>
-    <string name="zo_msg_amoled_dark_summary">Gunakan latar belakang hitam murni saat mode gelap</string>
+    <string name="zo_msg_amoled_dark_summary">Mengikuti Setelan › Tema gelap › Hitam</string>
 
     <string name="zo_msg_cat_smart">Pesan pintar ZeroOne</string>
     <string name="zo_msg_otp_detect_title">Deteksi OTP pintar</string>

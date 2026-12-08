@@ -32,12 +32,15 @@
             android:title="@string/zo_msg_ui_style_title"
             app:iconSpaceReserved="false" />
 
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
+        <!-- Follows Settings > Dark theme > Pure black; opens it instead of a per-app switch. -->
+        <Preference
             android:key="zo_msg_amoled_dark"
+            android:persistent="false"
             android:summary="@string/zo_msg_amoled_dark_summary"
             android:title="@string/zo_msg_amoled_dark_title"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false">
+            <intent android:action="android.settings.DARK_THEME_SETTINGS" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory
