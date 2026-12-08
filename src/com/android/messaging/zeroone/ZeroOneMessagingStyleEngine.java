@@ -7,7 +7,6 @@ package com.android.messaging.zeroone;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -20,12 +19,12 @@ import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.shape.CornerFamily;
 import com.google.android.material.shape.ShapeAppearanceModel;
+import org.zeroone.support.appstyle.ZeroOnePalette;
 
 /**
  * ZeroOne Messages 2.0 dual-variant Monet design engine.
@@ -40,23 +39,16 @@ public final class ZeroOneMessagingStyleEngine {
     private ZeroOneMessagingStyleEngine() {}
 
     public static boolean isNightMode(@NonNull Context context) {
-        int mode = context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
-        return mode == Configuration.UI_MODE_NIGHT_YES;
+        return ZeroOnePalette.isNight(context);
     }
 
     public static boolean isSoftDepth(@NonNull Context context) {
         return ZeroOneMessagingPrefs.isSoftDepthStyle(context);
     }
 
-    /**
-     * Pure black follows Settings > Dark theme > Pure black. That setting enables the
-     * black theme overlay, which turns system_neutral1_900 into #000000 for every app; an
-     * app-only switch could not reach the AOSP views that draw neutral1_900 directly.
-     */
+    /** Settings > Dark theme > Pure black (see ZeroOnePalette#isPureBlack). */
     public static boolean isAmoled(@NonNull Context context) {
-        return isNightMode(context)
-                && context.getColor(android.R.color.system_neutral1_900) == Color.BLACK;
+        return ZeroOnePalette.isPureBlack(context);
     }
 
     public static float dp(@NonNull Context context, float dp) {
@@ -69,125 +61,78 @@ public final class ZeroOneMessagingStyleEngine {
     }
 
     @ColorInt
-    private static int sysColor(@NonNull Context context, int resId) {
-        return ContextCompat.getColor(context, resId);
-    }
-
-    @ColorInt
     public static int getPrimary(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent1_200
-                : android.R.color.system_accent1_600);
+        return ZeroOnePalette.primary(context);
     }
 
     @ColorInt
     public static int getOnPrimary(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent1_800
-                : android.R.color.system_neutral1_0);
+        return ZeroOnePalette.onPrimary(context);
     }
 
     @ColorInt
     public static int getPrimaryContainer(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent1_700
-                : android.R.color.system_accent1_100);
+        return ZeroOnePalette.primaryContainer(context);
     }
 
     @ColorInt
     public static int getOnPrimaryContainer(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent1_100
-                : android.R.color.system_accent1_900);
+        return ZeroOnePalette.onPrimaryContainer(context);
     }
 
     @ColorInt
     public static int getTertiaryContainer(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent3_700
-                : android.R.color.system_accent3_100);
+        return ZeroOnePalette.tertiaryContainer(context);
     }
 
     @ColorInt
     public static int getOnTertiaryContainer(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_accent3_100
-                : android.R.color.system_accent3_900);
+        return ZeroOnePalette.onTertiaryContainer(context);
     }
 
     @ColorInt
     public static int getCanvasColor(@NonNull Context context) {
-        if (isAmoled(context)) {
-            return Color.BLACK;
-        }
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_neutral1_900
-                : android.R.color.system_neutral2_50);
+        return ZeroOnePalette.canvas(context);
     }
 
     @ColorInt
     public static int getSurfaceLow(@NonNull Context context) {
-        if (isAmoled(context)) {
-            return 0xFF101116;
-        }
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_neutral1_800
-                : android.R.color.system_neutral1_0);
+        return ZeroOnePalette.surfaceLow(context);
     }
 
     @ColorInt
     public static int getSurfaceMid(@NonNull Context context) {
-        if (isAmoled(context)) {
-            return 0xFF181A22;
-        }
-        return isNightMode(context)
-                ? ColorUtils.blendARGB(
-                        sysColor(context, android.R.color.system_neutral1_800),
-                        sysColor(context, android.R.color.system_neutral1_700),
-                        0.48f)
-                : sysColor(context, android.R.color.system_neutral2_100);
+        return ZeroOnePalette.surfaceMid(context);
     }
 
     @ColorInt
     public static int getSurfaceHigh(@NonNull Context context) {
-        if (isAmoled(context)) {
-            return 0xFF232631;
-        }
-        return isNightMode(context)
-                ? sysColor(context, android.R.color.system_neutral1_700)
-                : ColorUtils.blendARGB(
-                        sysColor(context, android.R.color.system_neutral2_100),
-                        sysColor(context, android.R.color.system_accent1_100),
-                        0.22f);
+        return ZeroOnePalette.surfaceHigh(context);
     }
 
     @ColorInt
     public static int getTextPrimary(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_neutral1_50
-                : android.R.color.system_neutral1_900);
+        return ZeroOnePalette.textPrimary(context);
     }
 
     @ColorInt
     public static int getTextSecondary(@NonNull Context context) {
-        return sysColor(context, isNightMode(context)
-                ? android.R.color.system_neutral2_300
-                : android.R.color.system_neutral2_600);
+        return ZeroOnePalette.textSecondary(context);
     }
 
     @ColorInt
     public static int getDangerText(@NonNull Context context) {
-        return isNightMode(context) ? 0xFFFF8A8A : 0xFFC62828;
+        return ZeroOnePalette.danger(context);
     }
 
     @ColorInt
     public static int getDangerContainer(@NonNull Context context) {
-        return isNightMode(context) ? 0x38FF5252 : 0x20D32F2F;
+        return ZeroOnePalette.dangerContainer(context);
     }
 
     @ColorInt
     public static int getRippleColor(@NonNull Context context) {
-        return ColorUtils.setAlphaComponent(getPrimary(context), isNightMode(context) ? 44 : 34);
+        return ZeroOnePalette.ripple(context);
     }
 
     private static float[] uniformRadii(float r) {
