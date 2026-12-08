@@ -7,10 +7,6 @@
     <!-- ZeroOne Messages 2.0 Header & Visual Style -->
     <string name="zo_msg_header_title">Messages</string>
     <string name="zo_msg_search_hint">Search messages, OTPs, numbers…</string>
-    <string name="zo_msg_style_pill_expressive">✦ M3</string>
-    <string name="zo_msg_style_pill_soft_depth">◈ Soft</string>
-    <string name="zo_msg_style_switched_expressive">Switched to Material 3 Expressive</string>
-    <string name="zo_msg_style_switched_soft_depth">Switched to Soft Depth UI</string>
 
     <!-- Smart Category Filter Chips -->
     <string name="zo_msg_filter_all">All</string>

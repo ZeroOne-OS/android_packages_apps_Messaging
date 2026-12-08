@@ -6,10 +6,6 @@
 <resources>
     <string name="zo_msg_header_title">Pesan</string>
     <string name="zo_msg_search_hint">Cari pesan, kode OTP, nomor…</string>
-    <string name="zo_msg_style_pill_expressive">✦ M3</string>
-    <string name="zo_msg_style_pill_soft_depth">◈ Soft</string>
-    <string name="zo_msg_style_switched_expressive">Beralih ke Material 3 Expressive</string>
-    <string name="zo_msg_style_switched_soft_depth">Beralih ke Soft Depth UI</string>
 
     <string name="zo_msg_filter_all">Semua</string>
     <string name="zo_msg_filter_unread">Belum dibaca</string>

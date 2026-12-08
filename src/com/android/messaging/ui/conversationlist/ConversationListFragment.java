@@ -301,29 +301,6 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             }
 
             boolean soft = ZeroOneMessagingStyleEngine.isSoftDepth(ctx);
-            TextView stylePill = rootView.findViewById(R.id.zo_msg_style_pill);
-            if (stylePill != null) {
-                stylePill.setText(soft
-                        ? R.string.zo_msg_style_pill_soft_depth
-                        : R.string.zo_msg_style_pill_expressive);
-                stylePill.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
-                stylePill.setBackground(
-                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
-                stylePill.setElevation(ZeroOneMessagingStyleEngine.dp(ctx, soft ? 3f : 0f));
-                stylePill.setOnClickListener(v -> {
-                    ZeroOneMessagingStyleEngine.animateBounce(v);
-                    String next = ZeroOneMessagingPrefs.toggleUiStyle(ctx);
-                    int msgRes = ZeroOneMessagingPrefs.UI_STYLE_SOFT_DEPTH.equals(next)
-                            ? R.string.zo_msg_style_switched_soft_depth
-                            : R.string.zo_msg_style_switched_expressive;
-                    Toast.makeText(ctx, msgRes, Toast.LENGTH_SHORT).show();
-                    Activity act = getActivity();
-                    if (act != null) {
-                        act.recreate();
-                    }
-                });
-            }
-
             ImageButton archiveBtn = rootView.findViewById(R.id.zo_msg_archive_btn);
             if (archiveBtn != null) {
                 archiveBtn.setImageTintList(
