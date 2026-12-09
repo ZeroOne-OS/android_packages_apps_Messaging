@@ -22,6 +22,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -32,10 +33,15 @@ import com.android.messaging.util.Trace;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
+import org.zeroone.support.appstyle.ZeroOneTabSwipe;
+
 public class ConversationListActivity extends AbstractConversationListActivity {
 
     private String mAppliedUiStyle;
     private boolean mAppliedAmoledDark;
+    private ZeroOneTabSwipe mCategorySwipe;
+    private float mSwipeDownX;
+    private float mSwipeDownY;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -51,8 +57,46 @@ public class ConversationListActivity extends AbstractConversationListActivity {
                 .beginTransaction()
                 .add(android.R.id.content, mConversationListFragment)
                 .commit();
+        mCategorySwipe = new ZeroOneTabSwipe(this, new ZeroOneTabSwipe.Callback() {
+            @Override
+            public boolean isSwipeEnabled() {
+                return canSwipeCategories();
+            }
+
+            @Override
+            public boolean onSwipe(int direction) {
+                return mConversationListFragment != null
+                        && mConversationListFragment.selectAdjacentCategory(direction);
+            }
+        });
         Trace.endSection();
         invalidateActionBar();
+    }
+
+    /**
+     * A sideways swipe outside the conversation rows moves between the category chips. On a
+     * row, the swipe is left to swipe-to-archive.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            mSwipeDownX = ev.getRawX();
+            mSwipeDownY = ev.getRawY();
+        }
+        if (mCategorySwipe != null && mCategorySwipe.onDispatchTouchEvent(ev)) {
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean canSwipeCategories() {
+        try {
+            return !isFinishing() && !isDestroyed()
+                    && mConversationListFragment != null
+                    && mConversationListFragment.canSwipeCategoriesAt(mSwipeDownX, mSwipeDownY);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     @Override

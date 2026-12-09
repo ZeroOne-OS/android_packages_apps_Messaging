@@ -460,6 +460,89 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         });
     }
 
+    /**
+     * Whether a sideways swipe starting at this screen point should move between the category
+     * chips. Only on the inbox (not archive or forward), outside selection, and never on a
+     * conversation row, where a sideways swipe archives the conversation.
+     */
+    public boolean canSwipeCategoriesAt(float rawX, float rawY) {
+        if (!isAdded() || mArchiveMode || mForwardMessageMode || mChipAll == null
+                || mChipAll.getVisibility() != View.VISIBLE || !mChipAll.isShown()) {
+            return false;
+        }
+        if (mHost != null && mHost.isSelectionMode()) {
+            return false;
+        }
+        if (mZeroOneFilterMode == ZeroOneFilteredCursorWrapper.FILTER_VAULT) {
+            return false;
+        }
+        if (mRecyclerView != null && mRecyclerView.isShown()) {
+            int[] pos = new int[2];
+            mRecyclerView.getLocationOnScreen(pos);
+            View row = mRecyclerView.findChildViewUnder(rawX - pos[0], rawY - pos[1]);
+            if (row != null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Selects the category chip next to the current one (All, Unread, OTP, Personal, Spam), as
+     * if it was tapped. Vault needs authentication and the action chips open other screens, so
+     * they are skipped.
+     *
+     * @param direction +1 for the next chip, -1 for the previous one
+     * @return whether the category changed
+     */
+    public boolean selectAdjacentCategory(int direction) {
+        if (direction != 1 && direction != -1) {
+            return false;
+        }
+        TextView[] chips = {mChipAll, mChipUnread, mChipOtp, mChipPersonal, mChipSpam};
+        int[] modes = {
+                ZeroOneFilteredCursorWrapper.FILTER_ALL,
+                ZeroOneFilteredCursorWrapper.FILTER_UNREAD,
+                ZeroOneFilteredCursorWrapper.FILTER_OTP,
+                ZeroOneFilteredCursorWrapper.FILTER_PERSONAL,
+                ZeroOneFilteredCursorWrapper.FILTER_SPAM,
+        };
+        java.util.List<Integer> shown = new java.util.ArrayList<>();
+        int current = -1;
+        for (int i = 0; i < chips.length; i++) {
+            if (chips[i] == null || chips[i].getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            if (modes[i] == mZeroOneFilterMode) {
+                current = shown.size();
+            }
+            shown.add(i);
+        }
+        if (current < 0) {
+            return false;
+        }
+        int target = current + direction;
+        if (target < 0 || target >= shown.size()) {
+            return false;
+        }
+        final TextView chip = chips[shown.get(target)];
+        if (!chip.performClick()) {
+            return false;
+        }
+        if (mRecyclerView != null) {
+            mRecyclerView.scrollToPosition(0);
+        }
+        // Keep the new chip in view when the row is wider than the screen.
+        View row = (View) chip.getParent();
+        if (row != null && row.getParent() instanceof android.widget.HorizontalScrollView) {
+            final android.widget.HorizontalScrollView scroller =
+                    (android.widget.HorizontalScrollView) row.getParent();
+            scroller.post(() -> scroller.smoothScrollTo(
+                    Math.max(0, chip.getLeft() + row.getLeft() - scroller.getPaddingStart()), 0));
+        }
+        return true;
+    }
+
     private void updateCategoryChipStyles() {
         Context ctx = getContext();
         if (ctx == null) {
