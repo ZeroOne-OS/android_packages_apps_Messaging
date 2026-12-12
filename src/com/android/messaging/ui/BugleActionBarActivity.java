@@ -34,6 +34,7 @@ import com.android.messaging.util.BugleActivityUtil;
 import com.android.messaging.util.ImeUtil;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.UiUtils;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -71,8 +72,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         mLastScreenHeight = getResources().getDisplayMetrics().heightPixels;
         LogUtil.v(LogUtil.BUGLE_TAG, this.getLocalClassName() + ".onCreate");
 
-        getWindow().setStatusBarColor(getResources().getColor(R.color.action_bar_background_color,
-                getTheme()));
+        ZeroOneMessagingStyleEngine.applyActivityChrome(this);
     }
 
     @Override
@@ -92,6 +92,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         super.onResume();
         LogUtil.v(LogUtil.BUGLE_TAG, this.getLocalClassName() + ".onResume");
         BugleActivityUtil.onActivityResume(this, BugleActionBarActivity.this);
+        ZeroOneMessagingStyleEngine.applyActivityChrome(this);
     }
 
     @Override
@@ -250,6 +251,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
     protected void updateActionBar(final ActionBar actionBar) {
         actionBar.setHomeAsUpIndicator(null);
+        ZeroOneMessagingStyleEngine.styleActionBar(this, actionBar);
     }
 
     /**
@@ -339,7 +341,8 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
             actionBar.setDisplayShowCustomEnabled(false);
             mActionMode.getCallback().onPrepareActionMode(mActionMode, mActionBarMenu);
             actionBar.setBackgroundDrawable(new ColorDrawable(
-                    getResources().getColor(R.color.contextual_action_bar_background_color)));
+                    ZeroOneMessagingStyleEngine.getSurfaceHigh(BugleActionBarActivity.this)));
+            actionBar.setElevation(0f);
             actionBar.setHomeAsUpIndicator(R.drawable.ic_cancel_small_light);
             actionBar.show();
         }

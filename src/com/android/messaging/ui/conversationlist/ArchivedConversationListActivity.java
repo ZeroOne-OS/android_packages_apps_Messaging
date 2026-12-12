@@ -23,6 +23,7 @@ import android.view.MenuItem;
 import androidx.appcompat.app.ActionBar;
 
 import com.android.messaging.R;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 public class ArchivedConversationListActivity extends AbstractConversationListActivity {
 
@@ -43,9 +44,9 @@ public class ArchivedConversationListActivity extends AbstractConversationListAc
         actionBar.setTitle(getString(R.string.archived_activity_title));
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setBackgroundDrawable(new ColorDrawable(
-                getResources().getColor(
-                        R.color.archived_conversation_action_bar_background_color_dark)));
+        actionBar.setBackgroundDrawable(
+                new ColorDrawable(ZeroOneMessagingStyleEngine.getCanvasColor(this)));
+        actionBar.setElevation(0f);
         actionBar.show();
         super.updateActionBar(actionBar);
     }

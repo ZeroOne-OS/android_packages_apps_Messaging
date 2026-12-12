@@ -5,6 +5,7 @@
 
 package com.android.messaging.zeroone;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -13,12 +14,23 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -58,6 +70,66 @@ public final class ZeroOneMessagingStyleEngine {
 
     public static int dpInt(@NonNull Context context, float dp) {
         return Math.round(dp(context, dp));
+    }
+
+    /**
+     * Applies ZeroOne Messages 2.0 seamless canvas + Pure Black AMOLED + flat ActionBar chrome to
+     * secondary activities (Settings, Archived, Blocked, People & Options, Forward, etc.).
+     */
+    public static void applyActivityChrome(@Nullable Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        int canvas = getCanvasColor(activity);
+        boolean night = isNightMode(activity);
+        Window window = activity.getWindow();
+        if (window != null) {
+            window.setStatusBarColor(canvas);
+            window.setNavigationBarColor(canvas);
+            View decor = window.getDecorView();
+            if (decor != null) {
+                decor.setBackgroundColor(canvas);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowInsetsController ctrl = decor.getWindowInsetsController();
+                    if (ctrl != null) {
+                        int flags = night
+                                ? 0
+                                : (WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                        ctrl.setSystemBarsAppearance(
+                                flags,
+                                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                    }
+                }
+            }
+        }
+        if (activity instanceof AppCompatActivity) {
+            styleActionBar(activity, ((AppCompatActivity) activity).getSupportActionBar());
+        }
+    }
+
+    public static void styleActionBar(@NonNull Context context, @Nullable ActionBar actionBar) {
+        if (actionBar == null) {
+            return;
+        }
+        actionBar.setElevation(0f);
+        actionBar.setBackgroundDrawable(new ColorDrawable(getCanvasColor(context)));
+        CharSequence title = actionBar.getTitle();
+        if (!TextUtils.isEmpty(title)) {
+            SpannableString styled = new SpannableString(title.toString());
+            styled.setSpan(
+                    new ForegroundColorSpan(getTextPrimary(context)),
+                    0,
+                    styled.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styled.setSpan(
+                    new StyleSpan(android.graphics.Typeface.BOLD),
+                    0,
+                    styled.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            actionBar.setTitle(styled);
+        }
     }
 
     @ColorInt

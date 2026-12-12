@@ -54,6 +54,7 @@ import com.android.messaging.util.ChangeDefaultSmsAppHelper;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs.ScheduledSms;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 import com.android.messaging.zeroone.ZeroOneScheduledSmsManager;
 import com.android.messaging.zeroone.ZeroOneSmsBackupHelper;
 import com.android.messaging.zeroone.ZeroOneStarredMessagesActivity;
@@ -73,6 +74,7 @@ public class ApplicationSettingsActivity extends BugleActionBarActivity {
         if (topLevel) {
             getSupportActionBar().setTitle(getString(R.string.settings_activity_title));
         }
+        ZeroOneMessagingStyleEngine.applyActivityChrome(this);
 
         FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
         ft.replace(android.R.id.content, new ApplicationSettingsFragment());
