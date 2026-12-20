@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Berichten</string>
+    <string name="zo_msg_search_hint">Zoek berichten, codes, nummers…</string>
+    <string name="zo_msg_filter_all">Alle</string>
+    <string name="zo_msg_filter_unread">Ongelezen</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Persoonlijk</string>
+    <string name="zo_msg_filter_spam">Spam</string>
+    <string name="zo_msg_copy_otp_action">%1$s kopiëren</string>
+    <string name="zo_msg_copy_otp_chip">OTP kopiëren · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s gekopieerd naar klembord</string>
+    <string name="zo_msg_spam_badge">Spam</string>
+    <string name="zo_msg_pin_badge">Vastgezet</string>
+    <string name="zo_msg_pinned">Gesprek vastgezet</string>
+    <string name="zo_msg_unpinned">Gesprek losgemaakt</string>
+    <string name="zo_msg_action_pin">Gesprek vastzetten</string>
+    <string name="zo_msg_action_unpin">Gesprek losmaken</string>
+    <string name="zo_msg_cat_appearance">ZeroOne-weergave</string>
+    <string name="zo_msg_ui_style_title">Weergave van Berichten</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED puur zwart</string>
+    <string name="zo_msg_amoled_dark_summary">Volgt Instellingen › Donker thema › Puur zwart</string>
+    <string name="zo_msg_cat_smart">ZeroOne slimme berichten</string>
+    <string name="zo_msg_otp_detect_title">Slimme OTP-herkenning</string>
+    <string name="zo_msg_otp_detect_summary">Toon een knop om de OTP met één tik te kopiëren in meldingen, inbox en chatballonnen</string>
+    <string name="zo_msg_quick_replies_title">Snelle antwoorden</string>
+    <string name="zo_msg_quick_replies_summary">Toon sjablonen voor snelle antwoorden boven het invoerveld</string>
+    <string name="zo_msg_quick_replies_edit_title">Snelle antwoorden bewerken</string>
+    <string name="zo_msg_quick_replies_edit_summary">Zinnen voor snelle antwoorden aanpassen</string>
+    <string name="zo_msg_quick_replies_edit_hint">Scheid antwoorden met | of nieuwe regels</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>Oké, begrepen!</item>
+        <item>Ik ben onderweg</item>
+        <item>Momentje</item>
+        <item>Ik kom er later op terug</item>
+        <item>Bedankt!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">Trefwoorden spamfilter</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d trefwoorden ingesteld</string>
+    <string name="zo_msg_spam_keywords_empty">Geen spamtrefwoorden ingesteld</string>
+    <string name="zo_msg_spam_keywords_hint">Voer trefwoorden in, gescheiden door komma\'s of nieuwe regels</string>
+    <string name="zo_msg_save">Opslaan</string>
+    <string name="zo_msg_reset">Resetten</string>
+    <string name="zo_msg_filter_vault">Kluis</string>
+    <string name="zo_msg_vault_prompt_title">Privékluis ontgrendelen</string>
+    <string name="zo_msg_vault_prompt_subtitle">Verifieer om verborgen sms-gesprekken te zien</string>
+    <string name="zo_msg_vault_auth_unavailable">Biometrische verificatie niet beschikbaar</string>
+    <string name="zo_msg_vault_notif_title">Privékluis</string>
+    <string name="zo_msg_vault_notif_body">Nieuw verborgen bericht</string>
+    <string name="zo_msg_action_lock_vault">Naar privékluis verplaatsen</string>
+    <string name="zo_msg_action_unlock_vault">Uit privékluis halen</string>
+    <string name="zo_msg_moved_to_vault">Naar privékluis verplaatst</string>
+    <string name="zo_msg_removed_from_vault">Uit privékluis gehaald</string>
+    <string name="zo_msg_copy_tracking_chip">Trackingcode kopiëren · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Code kopiëren · %1$s</string>
+    <string name="zo_msg_tracking_copied">Trackingcode %1$s gekopieerd</string>
+    <string name="zo_msg_code_copied">Code %1$s gekopieerd</string>
+    <string name="zo_msg_mark_all_read">Alles als gelezen markeren</string>
+    <string name="zo_msg_marked_all_read">%1$d gesprekken als gelezen gemarkeerd</string>
+    <string name="zo_msg_none_unread">Alle gesprekken zijn al gelezen</string>
+    <string name="zo_msg_starred_title">Berichten met ster</string>
+    <string name="zo_msg_starred_summary">Bewaarde sms\'jes bekijken</string>
+    <string name="zo_msg_starred_empty">Nog geen berichten met ster.\nHoud een berichtballon ingedrukt en tik op Ster.</string>
+    <string name="zo_msg_star">Ster</string>
+    <string name="zo_msg_unstar">Ster verwijderen</string>
+    <string name="zo_msg_starred_added">Bericht met ster gemarkeerd</string>
+    <string name="zo_msg_starred_removed">Ster verwijderd</string>
+    <string name="zo_msg_copy">Kopiëren</string>
+    <string name="zo_msg_copied">Gekopieerd naar klembord</string>
+    <string name="zo_msg_undo_sending">Verzenden over %1$d s…</string>
+    <string name="zo_msg_undo">Ongedaan maken</string>
+    <string name="zo_msg_send_cancelled">Verzenden geannuleerd</string>
+    <string name="zo_msg_schedule_sms">Sms inplannen</string>
+    <string name="zo_msg_schedule_sim_subject">Simkaart wisselen / onderwerp toevoegen</string>
+    <string name="zo_msg_schedule_choose">Verzendopties</string>
+    <string name="zo_msg_schedule_empty_text">Typ eerst een bericht om het in te plannen</string>
+    <string name="zo_msg_schedule_past_time">Kies een datum en tijd in de toekomst</string>
+    <string name="zo_msg_scheduled_confirm">Sms ingepland voor %1$s</string>
+    <string name="zo_msg_scheduled_title">Ingeplande berichten</string>
+    <string name="zo_msg_scheduled_summary">%1$d in wachtrij</string>
+    <string name="zo_msg_scheduled_empty">Geen ingeplande berichten</string>
+    <string name="zo_msg_scheduled_cancel_confirm">Ingeplande sms aan %1$s annuleren?</string>
+    <string name="zo_msg_scheduled_cancelled">Ingeplande sms geannuleerd</string>
+    <string name="zo_msg_open_whatsapp">Openen in WhatsApp</string>
+    <string name="zo_msg_open_telegram">Openen in Telegram</string>
+    <string name="zo_msg_invalid_phone">Geen geldig telefoonnummer beschikbaar</string>
+    <string name="zo_msg_app_not_available">App of browser niet beschikbaar</string>
+    <string name="zo_msg_auto_delete_otp_title">Oude OTP\'s automatisch verwijderen</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Nooit</item>
+        <item>Na 24 uur</item>
+        <item>Na 7 dagen</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">Spam automatisch dempen en archiveren</string>
+    <string name="zo_msg_auto_archive_spam_summary">Inkomende sms\'jes met spamtrefwoorden stil archiveren</string>
+    <string name="zo_msg_undo_send_title">Vertraging voor ongedaan maken</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Uit (direct verzenden)</item>
+        <item>3 seconden</item>
+        <item>5 seconden</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">Back-up en hulpmiddelen</string>
+    <string name="zo_msg_backup_export_title">Sms-back-up naar JSON</string>
+    <string name="zo_msg_backup_export_summary">Alle lokale sms\'jes exporteren naar een JSON-bestand</string>
+    <string name="zo_msg_backup_import_title">Sms herstellen uit JSON</string>
+    <string name="zo_msg_backup_import_summary">Sms\'jes zonder duplicaten importeren uit een ZeroOne-back-up</string>
+    <string name="zo_msg_backup_exported">%1$d sms\'jes geëxporteerd</string>
+    <string name="zo_msg_backup_imported">%1$d sms\'jes hersteld</string>
+    <string name="zo_msg_backup_failed">Back-up/herstel mislukt</string>
+    <string name="zo_msg_sim_pill">Simkaart %1$d</string>
+</resources>

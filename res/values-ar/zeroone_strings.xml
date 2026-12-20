@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">الرسائل</string>
+    <string name="zo_msg_search_hint">البحث في الرسائل ورموز التحقق والأرقام…</string>
+    <string name="zo_msg_filter_all">الكل</string>
+    <string name="zo_msg_filter_unread">غير مقروءة</string>
+    <string name="zo_msg_filter_otp">رموز التحقق</string>
+    <string name="zo_msg_filter_personal">شخصية</string>
+    <string name="zo_msg_filter_spam">رسائل مزعجة</string>
+    <string name="zo_msg_copy_otp_action">نسخ %1$s</string>
+    <string name="zo_msg_copy_otp_chip">نسخ رمز التحقق · %1$s</string>
+    <string name="zo_msg_otp_copied">تم نسخ رمز التحقق %1$s إلى الحافظة</string>
+    <string name="zo_msg_spam_badge">مزعجة</string>
+    <string name="zo_msg_pin_badge">مثبّتة</string>
+    <string name="zo_msg_pinned">تم تثبيت المحادثة</string>
+    <string name="zo_msg_unpinned">تم إلغاء تثبيت المحادثة</string>
+    <string name="zo_msg_action_pin">تثبيت المحادثة</string>
+    <string name="zo_msg_action_unpin">إلغاء تثبيت المحادثة</string>
+    <string name="zo_msg_cat_appearance">النمط المرئي لـ ZeroOne</string>
+    <string name="zo_msg_ui_style_title">النمط المرئي للرسائل</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">أسود نقي AMOLED</string>
+    <string name="zo_msg_amoled_dark_summary">يتبع الإعدادات › المظهر الداكن › أسود نقي</string>
+    <string name="zo_msg_cat_smart">الرسائل الذكية من ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">الكشف الذكي عن رموز التحقق</string>
+    <string name="zo_msg_otp_detect_summary">عرض زر نسخ رمز التحقق بنقرة واحدة في الإشعارات وصندوق الوارد وفقاعات الدردشة</string>
+    <string name="zo_msg_quick_replies_title">الردود السريعة</string>
+    <string name="zo_msg_quick_replies_summary">عرض قوالب الرد السريع فوق مربع كتابة الرسالة</string>
+    <string name="zo_msg_quick_replies_edit_title">تعديل قوالب الرد السريع</string>
+    <string name="zo_msg_quick_replies_edit_summary">تخصيص عبارات الرد السريع</string>
+    <string name="zo_msg_quick_replies_edit_hint">افصل الردود بالرمز | أو بسطر جديد</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>حسنًا، تم!</item>
+        <item>أنا في الطريق</item>
+        <item>لحظة من فضلك</item>
+        <item>سأتواصل معك لاحقًا</item>
+        <item>شكرًا لك!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">كلمات فلتر الرسائل المزعجة</string>
+    <string name="zo_msg_spam_keywords_summary">تم ضبط %1$d كلمة مفتاحية</string>
+    <string name="zo_msg_spam_keywords_empty">لم يتم ضبط كلمات للرسائل المزعجة</string>
+    <string name="zo_msg_spam_keywords_hint">أدخل الكلمات مفصولة بفواصل أو أسطر جديدة</string>
+    <string name="zo_msg_save">حفظ</string>
+    <string name="zo_msg_reset">إعادة ضبط</string>
+    <string name="zo_msg_filter_vault">الخزنة</string>
+    <string name="zo_msg_vault_prompt_title">فتح الخزنة الخاصة</string>
+    <string name="zo_msg_vault_prompt_subtitle">تحقق من هويتك لعرض محادثات SMS المخفية</string>
+    <string name="zo_msg_vault_auth_unavailable">المصادقة بالقياسات الحيوية غير متاحة</string>
+    <string name="zo_msg_vault_notif_title">الخزنة الخاصة</string>
+    <string name="zo_msg_vault_notif_body">رسالة مخفية جديدة</string>
+    <string name="zo_msg_action_lock_vault">نقل إلى الخزنة الخاصة</string>
+    <string name="zo_msg_action_unlock_vault">إزالة من الخزنة الخاصة</string>
+    <string name="zo_msg_moved_to_vault">تم النقل إلى الخزنة الخاصة</string>
+    <string name="zo_msg_removed_from_vault">تمت الإزالة من الخزنة الخاصة</string>
+    <string name="zo_msg_copy_tracking_chip">نسخ رقم التتبع · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">نسخ الرمز · %1$s</string>
+    <string name="zo_msg_tracking_copied">تم نسخ رقم التتبع %1$s</string>
+    <string name="zo_msg_code_copied">تم نسخ الرمز %1$s</string>
+    <string name="zo_msg_mark_all_read">تعليم الكل كمقروء</string>
+    <string name="zo_msg_marked_all_read">تم تعليم %1$d محادثة كمقروءة</string>
+    <string name="zo_msg_none_unread">كل المحادثات مقروءة بالفعل</string>
+    <string name="zo_msg_starred_title">الرسائل المميّزة بنجمة</string>
+    <string name="zo_msg_starred_summary">عرض رسائل SMS المحفوظة</string>
+    <string name="zo_msg_starred_empty">لا توجد رسائل مميّزة بنجمة بعد.\nاضغط مطولًا على فقاعة رسالة ثم انقر على تمييز بنجمة.</string>
+    <string name="zo_msg_star">تمييز بنجمة</string>
+    <string name="zo_msg_unstar">إزالة النجمة</string>
+    <string name="zo_msg_starred_added">تم تمييز الرسالة بنجمة</string>
+    <string name="zo_msg_starred_removed">تمت الإزالة من المميّزة بنجمة</string>
+    <string name="zo_msg_copy">نسخ</string>
+    <string name="zo_msg_copied">تم النسخ إلى الحافظة</string>
+    <string name="zo_msg_undo_sending">جارٍ الإرسال خلال %1$d ث…</string>
+    <string name="zo_msg_undo">تراجع</string>
+    <string name="zo_msg_send_cancelled">تم إلغاء إرسال الرسالة</string>
+    <string name="zo_msg_schedule_sms">جدولة رسالة SMS</string>
+    <string name="zo_msg_schedule_sim_subject">تبديل SIM / إضافة موضوع</string>
+    <string name="zo_msg_schedule_choose">خيارات الإرسال</string>
+    <string name="zo_msg_schedule_empty_text">اكتب رسالة أولًا لجدولتها</string>
+    <string name="zo_msg_schedule_past_time">يُرجى اختيار تاريخ ووقت في المستقبل</string>
+    <string name="zo_msg_scheduled_confirm">تمت جدولة الرسالة في %1$s</string>
+    <string name="zo_msg_scheduled_title">الرسائل المجدولة</string>
+    <string name="zo_msg_scheduled_summary">%1$d قيد الانتظار</string>
+    <string name="zo_msg_scheduled_empty">لا توجد رسائل مجدولة</string>
+    <string name="zo_msg_scheduled_cancel_confirm">هل تريد إلغاء الرسالة المجدولة إلى %1$s؟</string>
+    <string name="zo_msg_scheduled_cancelled">تم إلغاء الرسالة المجدولة</string>
+    <string name="zo_msg_open_whatsapp">فتح في WhatsApp</string>
+    <string name="zo_msg_open_telegram">فتح في Telegram</string>
+    <string name="zo_msg_invalid_phone">لا يتوفر رقم هاتف صالح</string>
+    <string name="zo_msg_app_not_available">التطبيق أو المتصفح غير متاح</string>
+    <string name="zo_msg_auto_delete_otp_title">الحذف التلقائي لرموز التحقق القديمة</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>أبدًا</item>
+        <item>بعد 24 ساعة</item>
+        <item>بعد 7 أيام</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">كتم الرسائل المزعجة وأرشفتها تلقائيًا</string>
+    <string name="zo_msg_auto_archive_spam_summary">أرشفة رسائل SMS الواردة المطابقة للكلمات المزعجة بصمت</string>
+    <string name="zo_msg_undo_send_title">مهلة التراجع عن الإرسال</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>إيقاف (إرسال فوري)</item>
+        <item>3 ثوانٍ</item>
+        <item>5 ثوانٍ</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">النسخ الاحتياطي والأدوات</string>
+    <string name="zo_msg_backup_export_title">نسخ رسائل SMS احتياطيًا إلى JSON</string>
+    <string name="zo_msg_backup_export_summary">تصدير كل رسائل SMS المحلية إلى ملف JSON</string>
+    <string name="zo_msg_backup_import_title">استعادة رسائل SMS من JSON</string>
+    <string name="zo_msg_backup_import_summary">استيراد رسائل SMS غير المكررة من ملف نسخة ZeroOne الاحتياطية</string>
+    <string name="zo_msg_backup_exported">تم تصدير %1$d رسالة SMS</string>
+    <string name="zo_msg_backup_imported">تمت استعادة %1$d رسالة SMS</string>
+    <string name="zo_msg_backup_failed">فشل النسخ الاحتياطي/الاستعادة</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

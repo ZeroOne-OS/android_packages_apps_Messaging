@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">訊息</string>
+    <string name="zo_msg_search_hint">搜尋訊息、驗證碼、號碼…</string>
+    <string name="zo_msg_filter_all">全部</string>
+    <string name="zo_msg_filter_unread">未讀</string>
+    <string name="zo_msg_filter_otp">驗證碼</string>
+    <string name="zo_msg_filter_personal">個人</string>
+    <string name="zo_msg_filter_spam">垃圾訊息</string>
+    <string name="zo_msg_copy_otp_action">複製 %1$s</string>
+    <string name="zo_msg_copy_otp_chip">複製驗證碼 · %1$s</string>
+    <string name="zo_msg_otp_copied">驗證碼 %1$s 已複製到剪貼簿</string>
+    <string name="zo_msg_spam_badge">垃圾</string>
+    <string name="zo_msg_pin_badge">已置頂</string>
+    <string name="zo_msg_pinned">對話已置頂</string>
+    <string name="zo_msg_unpinned">對話已取消置頂</string>
+    <string name="zo_msg_action_pin">置頂對話</string>
+    <string name="zo_msg_action_unpin">取消置頂對話</string>
+    <string name="zo_msg_cat_appearance">ZeroOne 視覺風格</string>
+    <string name="zo_msg_ui_style_title">訊息視覺風格</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED 純黑</string>
+    <string name="zo_msg_amoled_dark_summary">依循 設定 › 深色主題 › 純黑</string>
+    <string name="zo_msg_cat_smart">ZeroOne 智慧訊息</string>
+    <string name="zo_msg_otp_detect_title">智慧驗證碼偵測</string>
+    <string name="zo_msg_otp_detect_summary">在通知、收件匣和對話泡泡中顯示一鍵複製驗證碼按鈕</string>
+    <string name="zo_msg_quick_replies_title">快速回覆</string>
+    <string name="zo_msg_quick_replies_summary">在輸入框上方顯示一鍵快速回覆範本</string>
+    <string name="zo_msg_quick_replies_edit_title">編輯快速回覆範本</string>
+    <string name="zo_msg_quick_replies_edit_summary">自訂一鍵快速回覆語</string>
+    <string name="zo_msg_quick_replies_edit_hint">使用 | 或換行分隔回覆</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>好的，收到！</item>
+        <item>我在路上了</item>
+        <item>請稍等</item>
+        <item>我晚點回覆你</item>
+        <item>謝謝！</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">垃圾訊息篩選關鍵字</string>
+    <string name="zo_msg_spam_keywords_summary">已設定 %1$d 個關鍵字</string>
+    <string name="zo_msg_spam_keywords_empty">未設定垃圾訊息關鍵字</string>
+    <string name="zo_msg_spam_keywords_hint">輸入關鍵字，以逗號或換行分隔</string>
+    <string name="zo_msg_save">儲存</string>
+    <string name="zo_msg_reset">重設</string>
+    <string name="zo_msg_filter_vault">保險箱</string>
+    <string name="zo_msg_vault_prompt_title">解鎖私人保險箱</string>
+    <string name="zo_msg_vault_prompt_subtitle">請驗證身分以查看隱藏的簡訊對話</string>
+    <string name="zo_msg_vault_auth_unavailable">無法使用生物辨識驗證</string>
+    <string name="zo_msg_vault_notif_title">私人保險箱</string>
+    <string name="zo_msg_vault_notif_body">新的隱藏訊息</string>
+    <string name="zo_msg_action_lock_vault">移至私人保險箱</string>
+    <string name="zo_msg_action_unlock_vault">從私人保險箱移除</string>
+    <string name="zo_msg_moved_to_vault">已移至私人保險箱</string>
+    <string name="zo_msg_removed_from_vault">已從私人保險箱移除</string>
+    <string name="zo_msg_copy_tracking_chip">複製貨件追蹤碼 · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">複製代碼 · %1$s</string>
+    <string name="zo_msg_tracking_copied">貨件追蹤碼 %1$s 已複製</string>
+    <string name="zo_msg_code_copied">代碼 %1$s 已複製</string>
+    <string name="zo_msg_mark_all_read">全部標示為已讀</string>
+    <string name="zo_msg_marked_all_read">已將 %1$d 個對話標示為已讀</string>
+    <string name="zo_msg_none_unread">所有對話皆已讀取</string>
+    <string name="zo_msg_starred_title">已加星號的訊息</string>
+    <string name="zo_msg_starred_summary">查看已收藏的簡訊</string>
+    <string name="zo_msg_starred_empty">還沒有已加星號的訊息。\n長按訊息泡泡，然後輕觸「加星號」。</string>
+    <string name="zo_msg_star">加星號</string>
+    <string name="zo_msg_unstar">移除星號</string>
+    <string name="zo_msg_starred_added">已為訊息加上星號</string>
+    <string name="zo_msg_starred_removed">已移除星號</string>
+    <string name="zo_msg_copy">複製</string>
+    <string name="zo_msg_copied">已複製到剪貼簿</string>
+    <string name="zo_msg_undo_sending">%1$d 秒後傳送…</string>
+    <string name="zo_msg_undo">復原</string>
+    <string name="zo_msg_send_cancelled">已取消傳送</string>
+    <string name="zo_msg_schedule_sms">排定簡訊</string>
+    <string name="zo_msg_schedule_sim_subject">切換 SIM 卡 / 新增主旨</string>
+    <string name="zo_msg_schedule_choose">傳送選項</string>
+    <string name="zo_msg_schedule_empty_text">請先輸入訊息再排定時間</string>
+    <string name="zo_msg_schedule_past_time">請選擇未來的日期和時間</string>
+    <string name="zo_msg_scheduled_confirm">已排定於 %1$s 傳送簡訊</string>
+    <string name="zo_msg_scheduled_title">已排定的訊息</string>
+    <string name="zo_msg_scheduled_summary">%1$d 則待傳送</string>
+    <string name="zo_msg_scheduled_empty">沒有已排定的訊息</string>
+    <string name="zo_msg_scheduled_cancel_confirm">要取消傳送給 %1$s 的排定簡訊嗎？</string>
+    <string name="zo_msg_scheduled_cancelled">已取消排定簡訊</string>
+    <string name="zo_msg_open_whatsapp">在 WhatsApp 中開啟</string>
+    <string name="zo_msg_open_telegram">在 Telegram 中開啟</string>
+    <string name="zo_msg_invalid_phone">沒有有效的電話號碼</string>
+    <string name="zo_msg_app_not_available">無法使用應用程式或瀏覽器</string>
+    <string name="zo_msg_auto_delete_otp_title">自動刪除舊驗證碼</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>永不</item>
+        <item>24 小時後</item>
+        <item>7 天後</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">自動靜音並封存垃圾訊息</string>
+    <string name="zo_msg_auto_archive_spam_summary">以靜默方式封存符合垃圾訊息關鍵字的簡訊</string>
+    <string name="zo_msg_undo_send_title">傳送復原延遲</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>關閉（立即傳送）</item>
+        <item>3 秒</item>
+        <item>5 秒</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">備份與工具</string>
+    <string name="zo_msg_backup_export_title">將簡訊備份為 JSON</string>
+    <string name="zo_msg_backup_export_summary">將所有本機簡訊匯出為 JSON 檔案</string>
+    <string name="zo_msg_backup_import_title">從 JSON 還原簡訊</string>
+    <string name="zo_msg_backup_import_summary">從 ZeroOne 備份檔匯入不重複的簡訊</string>
+    <string name="zo_msg_backup_exported">已匯出 %1$d 則簡訊</string>
+    <string name="zo_msg_backup_imported">已還原 %1$d 則簡訊</string>
+    <string name="zo_msg_backup_failed">備份/還原失敗</string>
+    <string name="zo_msg_sim_pill">SIM 卡 %1$d</string>
+</resources>

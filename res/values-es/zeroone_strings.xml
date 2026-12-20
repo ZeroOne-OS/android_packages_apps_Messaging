@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Mensajes</string>
+    <string name="zo_msg_search_hint">Buscar mensajes, OTP, números…</string>
+    <string name="zo_msg_filter_all">Todos</string>
+    <string name="zo_msg_filter_unread">No leídos</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Personales</string>
+    <string name="zo_msg_filter_spam">Spam</string>
+    <string name="zo_msg_copy_otp_action">Copiar %1$s</string>
+    <string name="zo_msg_copy_otp_chip">Copiar OTP · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s copiado al portapapeles</string>
+    <string name="zo_msg_spam_badge">Spam</string>
+    <string name="zo_msg_pin_badge">Fijada</string>
+    <string name="zo_msg_pinned">Conversación fijada</string>
+    <string name="zo_msg_unpinned">Conversación desfijada</string>
+    <string name="zo_msg_action_pin">Fijar conversación</string>
+    <string name="zo_msg_action_unpin">Desfijar conversación</string>
+    <string name="zo_msg_cat_appearance">Estilo visual ZeroOne</string>
+    <string name="zo_msg_ui_style_title">Estilo visual de Mensajes</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">Negro puro AMOLED</string>
+    <string name="zo_msg_amoled_dark_summary">Sigue Ajustes › Tema oscuro › Negro puro</string>
+    <string name="zo_msg_cat_smart">Mensajería inteligente ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">Detección inteligente de OTP</string>
+    <string name="zo_msg_otp_detect_summary">Muestra un botón para copiar el OTP con un toque en notificaciones, bandeja y burbujas</string>
+    <string name="zo_msg_quick_replies_title">Respuestas rápidas</string>
+    <string name="zo_msg_quick_replies_summary">Muestra plantillas de respuesta rápida sobre el cuadro de texto</string>
+    <string name="zo_msg_quick_replies_edit_title">Editar respuestas rápidas</string>
+    <string name="zo_msg_quick_replies_edit_summary">Personaliza las frases de respuesta rápida</string>
+    <string name="zo_msg_quick_replies_edit_hint">Separa las respuestas con | o saltos de línea</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>¡Vale, entendido!</item>
+        <item>Voy en camino</item>
+        <item>Un momento</item>
+        <item>Te escribo más tarde</item>
+        <item>¡Gracias!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">Palabras clave de spam</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d palabras clave configuradas</string>
+    <string name="zo_msg_spam_keywords_empty">No hay palabras clave de spam</string>
+    <string name="zo_msg_spam_keywords_hint">Escribe palabras clave separadas por comas o saltos de línea</string>
+    <string name="zo_msg_save">Guardar</string>
+    <string name="zo_msg_reset">Restablecer</string>
+    <string name="zo_msg_filter_vault">Bóveda</string>
+    <string name="zo_msg_vault_prompt_title">Desbloquear bóveda privada</string>
+    <string name="zo_msg_vault_prompt_subtitle">Autentícate para ver las conversaciones SMS ocultas</string>
+    <string name="zo_msg_vault_auth_unavailable">Autenticación biométrica no disponible</string>
+    <string name="zo_msg_vault_notif_title">Bóveda privada</string>
+    <string name="zo_msg_vault_notif_body">Nuevo mensaje oculto</string>
+    <string name="zo_msg_action_lock_vault">Mover a la bóveda privada</string>
+    <string name="zo_msg_action_unlock_vault">Quitar de la bóveda privada</string>
+    <string name="zo_msg_moved_to_vault">Movida a la bóveda privada</string>
+    <string name="zo_msg_removed_from_vault">Quitada de la bóveda privada</string>
+    <string name="zo_msg_copy_tracking_chip">Copiar seguimiento · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Copiar código · %1$s</string>
+    <string name="zo_msg_tracking_copied">Seguimiento %1$s copiado</string>
+    <string name="zo_msg_code_copied">Código %1$s copiado</string>
+    <string name="zo_msg_mark_all_read">Marcar todo como leído</string>
+    <string name="zo_msg_marked_all_read">%1$d conversaciones marcadas como leídas</string>
+    <string name="zo_msg_none_unread">Todas las conversaciones ya están leídas</string>
+    <string name="zo_msg_starred_title">Mensajes destacados</string>
+    <string name="zo_msg_starred_summary">Ver los SMS guardados</string>
+    <string name="zo_msg_starred_empty">Aún no hay mensajes destacados.\nMantén pulsada una burbuja y toca Destacar.</string>
+    <string name="zo_msg_star">Destacar</string>
+    <string name="zo_msg_unstar">Quitar destacado</string>
+    <string name="zo_msg_starred_added">Mensaje destacado</string>
+    <string name="zo_msg_starred_removed">Quitado de destacados</string>
+    <string name="zo_msg_copy">Copiar</string>
+    <string name="zo_msg_copied">Copiado al portapapeles</string>
+    <string name="zo_msg_undo_sending">Enviando en %1$d s…</string>
+    <string name="zo_msg_undo">Deshacer</string>
+    <string name="zo_msg_send_cancelled">Envío cancelado</string>
+    <string name="zo_msg_schedule_sms">Programar SMS</string>
+    <string name="zo_msg_schedule_sim_subject">Cambiar SIM / Añadir asunto</string>
+    <string name="zo_msg_schedule_choose">Opciones de envío</string>
+    <string name="zo_msg_schedule_empty_text">Escribe primero un mensaje para programarlo</string>
+    <string name="zo_msg_schedule_past_time">Elige una fecha y hora futuras</string>
+    <string name="zo_msg_scheduled_confirm">SMS programado para %1$s</string>
+    <string name="zo_msg_scheduled_title">Mensajes programados</string>
+    <string name="zo_msg_scheduled_summary">%1$d pendientes</string>
+    <string name="zo_msg_scheduled_empty">No hay mensajes programados</string>
+    <string name="zo_msg_scheduled_cancel_confirm">¿Cancelar el SMS programado para %1$s?</string>
+    <string name="zo_msg_scheduled_cancelled">SMS programado cancelado</string>
+    <string name="zo_msg_open_whatsapp">Abrir en WhatsApp</string>
+    <string name="zo_msg_open_telegram">Abrir en Telegram</string>
+    <string name="zo_msg_invalid_phone">No hay un número de teléfono válido</string>
+    <string name="zo_msg_app_not_available">App o navegador no disponible</string>
+    <string name="zo_msg_auto_delete_otp_title">Borrar OTP antiguos automáticamente</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Nunca</item>
+        <item>Después de 24 horas</item>
+        <item>Después de 7 días</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">Silenciar y archivar spam automáticamente</string>
+    <string name="zo_msg_auto_archive_spam_summary">Archiva en silencio los SMS que coinciden con las palabras clave de spam</string>
+    <string name="zo_msg_undo_send_title">Tiempo para deshacer envío</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Desactivado (enviar al instante)</item>
+        <item>3 segundos</item>
+        <item>5 segundos</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">Copia de seguridad y herramientas</string>
+    <string name="zo_msg_backup_export_title">Copia de SMS en JSON</string>
+    <string name="zo_msg_backup_export_summary">Exporta todos los SMS locales a un archivo JSON</string>
+    <string name="zo_msg_backup_import_title">Restaurar SMS desde JSON</string>
+    <string name="zo_msg_backup_import_summary">Importa SMS no duplicados desde una copia de ZeroOne</string>
+    <string name="zo_msg_backup_exported">%1$d SMS exportados</string>
+    <string name="zo_msg_backup_imported">%1$d SMS restaurados</string>
+    <string name="zo_msg_backup_failed">Error en la copia o la restauración</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

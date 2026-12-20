@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Tin nhắn</string>
+    <string name="zo_msg_search_hint">Tìm tin nhắn, mã OTP, số…</string>
+    <string name="zo_msg_filter_all">Tất cả</string>
+    <string name="zo_msg_filter_unread">Chưa đọc</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Cá nhân</string>
+    <string name="zo_msg_filter_spam">Thư rác</string>
+    <string name="zo_msg_copy_otp_action">Sao chép %1$s</string>
+    <string name="zo_msg_copy_otp_chip">Sao chép OTP · %1$s</string>
+    <string name="zo_msg_otp_copied">Đã sao chép OTP %1$s vào bảng nhớ tạm</string>
+    <string name="zo_msg_spam_badge">Rác</string>
+    <string name="zo_msg_pin_badge">Đã ghim</string>
+    <string name="zo_msg_pinned">Đã ghim cuộc trò chuyện</string>
+    <string name="zo_msg_unpinned">Đã bỏ ghim cuộc trò chuyện</string>
+    <string name="zo_msg_action_pin">Ghim cuộc trò chuyện</string>
+    <string name="zo_msg_action_unpin">Bỏ ghim cuộc trò chuyện</string>
+    <string name="zo_msg_cat_appearance">Kiểu hiển thị ZeroOne</string>
+    <string name="zo_msg_ui_style_title">Kiểu hiển thị Tin nhắn</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">Đen tuyền AMOLED</string>
+    <string name="zo_msg_amoled_dark_summary">Theo Cài đặt › Giao diện tối › Đen tuyền</string>
+    <string name="zo_msg_cat_smart">Nhắn tin thông minh ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">Nhận diện OTP thông minh</string>
+    <string name="zo_msg_otp_detect_summary">Hiện nút sao chép OTP 1 chạm trong thông báo, hộp thư và bong bóng trò chuyện</string>
+    <string name="zo_msg_quick_replies_title">Trả lời nhanh</string>
+    <string name="zo_msg_quick_replies_summary">Hiện mẫu trả lời nhanh 1 chạm phía trên ô soạn tin</string>
+    <string name="zo_msg_quick_replies_edit_title">Sửa mẫu trả lời nhanh</string>
+    <string name="zo_msg_quick_replies_edit_summary">Tùy chỉnh câu trả lời nhanh 1 chạm</string>
+    <string name="zo_msg_quick_replies_edit_hint">Phân tách câu trả lời bằng | hoặc xuống dòng</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>OK, đã rõ!</item>
+        <item>Mình đang tới</item>
+        <item>Chờ chút nhé</item>
+        <item>Mình sẽ liên lạc lại sau</item>
+        <item>Cảm ơn!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">Từ khóa lọc thư rác</string>
+    <string name="zo_msg_spam_keywords_summary">Đã đặt %1$d từ khóa</string>
+    <string name="zo_msg_spam_keywords_empty">Chưa đặt từ khóa thư rác</string>
+    <string name="zo_msg_spam_keywords_hint">Nhập từ khóa, phân tách bằng dấu phẩy hoặc xuống dòng</string>
+    <string name="zo_msg_save">Lưu</string>
+    <string name="zo_msg_reset">Đặt lại</string>
+    <string name="zo_msg_filter_vault">Kho riêng</string>
+    <string name="zo_msg_vault_prompt_title">Mở khóa Kho riêng tư</string>
+    <string name="zo_msg_vault_prompt_subtitle">Xác thực để xem các cuộc trò chuyện SMS bị ẩn</string>
+    <string name="zo_msg_vault_auth_unavailable">Không dùng được xác thực sinh trắc học</string>
+    <string name="zo_msg_vault_notif_title">Kho riêng tư</string>
+    <string name="zo_msg_vault_notif_body">Tin nhắn ẩn mới</string>
+    <string name="zo_msg_action_lock_vault">Chuyển vào Kho riêng tư</string>
+    <string name="zo_msg_action_unlock_vault">Xóa khỏi Kho riêng tư</string>
+    <string name="zo_msg_moved_to_vault">Đã chuyển vào Kho riêng tư</string>
+    <string name="zo_msg_removed_from_vault">Đã xóa khỏi Kho riêng tư</string>
+    <string name="zo_msg_copy_tracking_chip">Sao chép mã vận đơn · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Sao chép mã · %1$s</string>
+    <string name="zo_msg_tracking_copied">Đã sao chép mã vận đơn %1$s</string>
+    <string name="zo_msg_code_copied">Đã sao chép mã %1$s</string>
+    <string name="zo_msg_mark_all_read">Đánh dấu tất cả là đã đọc</string>
+    <string name="zo_msg_marked_all_read">Đã đánh dấu %1$d cuộc trò chuyện là đã đọc</string>
+    <string name="zo_msg_none_unread">Tất cả cuộc trò chuyện đều đã đọc</string>
+    <string name="zo_msg_starred_title">Tin nhắn có gắn dấu sao</string>
+    <string name="zo_msg_starred_summary">Xem các SMS đã đánh dấu</string>
+    <string name="zo_msg_starred_empty">Chưa có tin nhắn gắn dấu sao.\nNhấn giữ một bong bóng tin nhắn rồi nhấn Gắn sao.</string>
+    <string name="zo_msg_star">Gắn sao</string>
+    <string name="zo_msg_unstar">Bỏ sao</string>
+    <string name="zo_msg_starred_added">Đã gắn sao tin nhắn</string>
+    <string name="zo_msg_starred_removed">Đã bỏ khỏi mục gắn sao</string>
+    <string name="zo_msg_copy">Sao chép</string>
+    <string name="zo_msg_copied">Đã sao chép vào bảng nhớ tạm</string>
+    <string name="zo_msg_undo_sending">Sẽ gửi sau %1$d giây…</string>
+    <string name="zo_msg_undo">Hoàn tác</string>
+    <string name="zo_msg_send_cancelled">Đã hủy gửi tin nhắn</string>
+    <string name="zo_msg_schedule_sms">Hẹn giờ SMS</string>
+    <string name="zo_msg_schedule_sim_subject">Đổi SIM / Thêm tiêu đề</string>
+    <string name="zo_msg_schedule_choose">Tùy chọn gửi</string>
+    <string name="zo_msg_schedule_empty_text">Hãy nhập tin nhắn trước khi hẹn giờ</string>
+    <string name="zo_msg_schedule_past_time">Vui lòng chọn ngày giờ trong tương lai</string>
+    <string name="zo_msg_scheduled_confirm">Đã hẹn gửi SMS lúc %1$s</string>
+    <string name="zo_msg_scheduled_title">Tin nhắn hẹn giờ</string>
+    <string name="zo_msg_scheduled_summary">%1$d đang chờ</string>
+    <string name="zo_msg_scheduled_empty">Không có tin nhắn hẹn giờ</string>
+    <string name="zo_msg_scheduled_cancel_confirm">Hủy SMS hẹn giờ gửi tới %1$s?</string>
+    <string name="zo_msg_scheduled_cancelled">Đã hủy SMS hẹn giờ</string>
+    <string name="zo_msg_open_whatsapp">Mở trong WhatsApp</string>
+    <string name="zo_msg_open_telegram">Mở trong Telegram</string>
+    <string name="zo_msg_invalid_phone">Không có số điện thoại hợp lệ</string>
+    <string name="zo_msg_app_not_available">Không có ứng dụng hoặc trình duyệt</string>
+    <string name="zo_msg_auto_delete_otp_title">Tự động xóa OTP cũ</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Không bao giờ</item>
+        <item>Sau 24 giờ</item>
+        <item>Sau 7 ngày</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">Tự động tắt tiếng &amp; lưu trữ thư rác</string>
+    <string name="zo_msg_auto_archive_spam_summary">Lặng lẽ lưu trữ SMS đến khớp với từ khóa thư rác</string>
+    <string name="zo_msg_undo_send_title">Thời gian hoàn tác gửi</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Tắt (gửi ngay)</item>
+        <item>3 giây</item>
+        <item>5 giây</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">Sao lưu &amp; công cụ</string>
+    <string name="zo_msg_backup_export_title">Sao lưu SMS ra JSON</string>
+    <string name="zo_msg_backup_export_summary">Xuất toàn bộ SMS trên máy ra tệp JSON</string>
+    <string name="zo_msg_backup_import_title">Khôi phục SMS từ JSON</string>
+    <string name="zo_msg_backup_import_summary">Nhập các SMS không trùng từ tệp sao lưu ZeroOne</string>
+    <string name="zo_msg_backup_exported">Đã xuất %1$d tin nhắn SMS</string>
+    <string name="zo_msg_backup_imported">Đã khôi phục %1$d tin nhắn SMS</string>
+    <string name="zo_msg_backup_failed">Sao lưu/khôi phục thất bại</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

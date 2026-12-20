@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">मैसेज</string>
+    <string name="zo_msg_search_hint">मैसेज, OTP, नंबर खोजें…</string>
+    <string name="zo_msg_filter_all">सभी</string>
+    <string name="zo_msg_filter_unread">नहीं पढ़े गए</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">निजी</string>
+    <string name="zo_msg_filter_spam">स्पैम</string>
+    <string name="zo_msg_copy_otp_action">%1$s कॉपी करें</string>
+    <string name="zo_msg_copy_otp_chip">OTP कॉपी करें · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s क्लिपबोर्ड पर कॉपी किया गया</string>
+    <string name="zo_msg_spam_badge">स्पैम</string>
+    <string name="zo_msg_pin_badge">पिन किया गया</string>
+    <string name="zo_msg_pinned">बातचीत पिन की गई</string>
+    <string name="zo_msg_unpinned">बातचीत अनपिन की गई</string>
+    <string name="zo_msg_action_pin">बातचीत पिन करें</string>
+    <string name="zo_msg_action_unpin">बातचीत अनपिन करें</string>
+    <string name="zo_msg_cat_appearance">ZeroOne विज़ुअल स्टाइल</string>
+    <string name="zo_msg_ui_style_title">मैसेज विज़ुअल स्टाइल</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED प्योर ब्लैक</string>
+    <string name="zo_msg_amoled_dark_summary">सेटिंग › गहरे रंग वाली थीम › प्योर ब्लैक के हिसाब से</string>
+    <string name="zo_msg_cat_smart">ZeroOne स्मार्ट मैसेजिंग</string>
+    <string name="zo_msg_otp_detect_title">स्मार्ट OTP पहचान</string>
+    <string name="zo_msg_otp_detect_summary">सूचनाओं, इनबॉक्स और चैट बबल में एक टैप से OTP कॉपी करने का बटन दिखाएं</string>
+    <string name="zo_msg_quick_replies_title">क्विक रिप्लाई चिप</string>
+    <string name="zo_msg_quick_replies_summary">मैसेज बॉक्स के ऊपर एक टैप वाले क्विक रिप्लाई टेम्प्लेट दिखाएं</string>
+    <string name="zo_msg_quick_replies_edit_title">क्विक रिप्लाई टेम्प्लेट बदलें</string>
+    <string name="zo_msg_quick_replies_edit_summary">एक टैप वाले क्विक रिप्लाई वाक्य अपने हिसाब से बनाएं</string>
+    <string name="zo_msg_quick_replies_edit_hint">जवाबों को | या नई लाइन से अलग करें</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>ठीक है, समझ गया!</item>
+        <item>रास्ते में हूं</item>
+        <item>बस एक पल</item>
+        <item>बाद में बात करता हूं</item>
+        <item>धन्यवाद!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">स्पैम फ़िल्टर कीवर्ड</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d कीवर्ड सेट हैं</string>
+    <string name="zo_msg_spam_keywords_empty">कोई स्पैम कीवर्ड सेट नहीं है</string>
+    <string name="zo_msg_spam_keywords_hint">कीवर्ड को कॉमा या नई लाइन से अलग करके डालें</string>
+    <string name="zo_msg_save">सेव करें</string>
+    <string name="zo_msg_reset">रीसेट करें</string>
+    <string name="zo_msg_filter_vault">वॉल्ट</string>
+    <string name="zo_msg_vault_prompt_title">प्राइवेट वॉल्ट अनलॉक करें</string>
+    <string name="zo_msg_vault_prompt_subtitle">छिपी हुई SMS बातचीत देखने के लिए पुष्टि करें</string>
+    <string name="zo_msg_vault_auth_unavailable">बायोमेट्रिक पुष्टि उपलब्ध नहीं है</string>
+    <string name="zo_msg_vault_notif_title">प्राइवेट वॉल्ट</string>
+    <string name="zo_msg_vault_notif_body">नया छिपा हुआ मैसेज</string>
+    <string name="zo_msg_action_lock_vault">प्राइवेट वॉल्ट में ले जाएं</string>
+    <string name="zo_msg_action_unlock_vault">प्राइवेट वॉल्ट से हटाएं</string>
+    <string name="zo_msg_moved_to_vault">प्राइवेट वॉल्ट में ले जाया गया</string>
+    <string name="zo_msg_removed_from_vault">प्राइवेट वॉल्ट से हटाया गया</string>
+    <string name="zo_msg_copy_tracking_chip">ट्रैकिंग नंबर कॉपी करें · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">कोड कॉपी करें · %1$s</string>
+    <string name="zo_msg_tracking_copied">ट्रैकिंग नंबर %1$s कॉपी किया गया</string>
+    <string name="zo_msg_code_copied">कोड %1$s कॉपी किया गया</string>
+    <string name="zo_msg_mark_all_read">सभी को पढ़ा हुआ मार्क करें</string>
+    <string name="zo_msg_marked_all_read">%1$d बातचीत पढ़ी हुई मार्क की गईं</string>
+    <string name="zo_msg_none_unread">सभी बातचीत पहले से पढ़ी हुई हैं</string>
+    <string name="zo_msg_starred_title">स्टार वाले मैसेज</string>
+    <string name="zo_msg_starred_summary">बुकमार्क किए गए SMS देखें</string>
+    <string name="zo_msg_starred_empty">अभी कोई स्टार वाला मैसेज नहीं है.\nकिसी मैसेज बबल को दबाकर रखें और स्टार पर टैप करें.</string>
+    <string name="zo_msg_star">स्टार करें</string>
+    <string name="zo_msg_unstar">स्टार हटाएं</string>
+    <string name="zo_msg_starred_added">मैसेज पर स्टार लगाया गया</string>
+    <string name="zo_msg_starred_removed">स्टार वाले मैसेज से हटाया गया</string>
+    <string name="zo_msg_copy">कॉपी करें</string>
+    <string name="zo_msg_copied">क्लिपबोर्ड पर कॉपी किया गया</string>
+    <string name="zo_msg_undo_sending">%1$d सेकंड में भेजा जा रहा है…</string>
+    <string name="zo_msg_undo">पहले जैसा करें</string>
+    <string name="zo_msg_send_cancelled">मैसेज भेजना रद्द किया गया</string>
+    <string name="zo_msg_schedule_sms">SMS शेड्यूल करें</string>
+    <string name="zo_msg_schedule_sim_subject">SIM बदलें / विषय जोड़ें</string>
+    <string name="zo_msg_schedule_choose">भेजने के विकल्प</string>
+    <string name="zo_msg_schedule_empty_text">शेड्यूल करने के लिए पहले मैसेज लिखें</string>
+    <string name="zo_msg_schedule_past_time">कृपया आने वाली कोई तारीख और समय चुनें</string>
+    <string name="zo_msg_scheduled_confirm">SMS %1$s के लिए शेड्यूल किया गया</string>
+    <string name="zo_msg_scheduled_title">शेड्यूल किए गए मैसेज</string>
+    <string name="zo_msg_scheduled_summary">%1$d बाकी हैं</string>
+    <string name="zo_msg_scheduled_empty">कोई शेड्यूल किया गया मैसेज नहीं है</string>
+    <string name="zo_msg_scheduled_cancel_confirm">%1$s को भेजा जाने वाला शेड्यूल SMS रद्द करें?</string>
+    <string name="zo_msg_scheduled_cancelled">शेड्यूल किया गया SMS रद्द हुआ</string>
+    <string name="zo_msg_open_whatsapp">WhatsApp में खोलें</string>
+    <string name="zo_msg_open_telegram">Telegram में खोलें</string>
+    <string name="zo_msg_invalid_phone">कोई मान्य फ़ोन नंबर उपलब्ध नहीं है</string>
+    <string name="zo_msg_app_not_available">ऐप या ब्राउज़र उपलब्ध नहीं है</string>
+    <string name="zo_msg_auto_delete_otp_title">पुराने OTP अपने-आप मिटाएं</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>कभी नहीं</item>
+        <item>24 घंटे बाद</item>
+        <item>7 दिन बाद</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">स्पैम को अपने-आप म्यूट और संग्रहित करें</string>
+    <string name="zo_msg_auto_archive_spam_summary">स्पैम कीवर्ड से मेल खाने वाले SMS चुपचाप संग्रहित करें</string>
+    <string name="zo_msg_undo_send_title">भेजना रद्द करने का समय</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>बंद (तुरंत भेजें)</item>
+        <item>3 सेकंड</item>
+        <item>5 सेकंड</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">बैकअप और टूल</string>
+    <string name="zo_msg_backup_export_title">SMS का JSON में बैकअप लें</string>
+    <string name="zo_msg_backup_export_summary">सभी लोकल SMS को JSON फ़ाइल में एक्सपोर्ट करें</string>
+    <string name="zo_msg_backup_import_title">JSON से SMS वापस लाएं</string>
+    <string name="zo_msg_backup_import_summary">ZeroOne बैकअप फ़ाइल से डुप्लिकेट के बिना SMS इंपोर्ट करें</string>
+    <string name="zo_msg_backup_exported">%1$d SMS एक्सपोर्ट किए गए</string>
+    <string name="zo_msg_backup_imported">%1$d SMS वापस लाए गए</string>
+    <string name="zo_msg_backup_failed">बैकअप/रीस्टोर नहीं हो सका</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

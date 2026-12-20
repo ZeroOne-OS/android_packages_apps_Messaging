@@ -75,7 +75,7 @@
     <string name="zo_msg_moved_to_vault">Moved to Private Vault</string>
     <string name="zo_msg_removed_from_vault">Removed from Private Vault</string>
 
-    <string name="zo_msg_copy_tracking_chip">Copy Resi · %1$s</string>
+    <string name="zo_msg_copy_tracking_chip">Copy tracking · %1$s</string>
     <string name="zo_msg_copy_booking_chip">Copy Code · %1$s</string>
     <string name="zo_msg_tracking_copied">Tracking %1$s copied</string>
     <string name="zo_msg_code_copied">Code %1$s copied</string>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Mesajlar</string>
+    <string name="zo_msg_search_hint">Mesaj, kod veya numara ara…</string>
+    <string name="zo_msg_filter_all">Tümü</string>
+    <string name="zo_msg_filter_unread">Okunmamış</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">Kişisel</string>
+    <string name="zo_msg_filter_spam">Spam</string>
+    <string name="zo_msg_copy_otp_action">%1$s kopyala</string>
+    <string name="zo_msg_copy_otp_chip">OTP kopyala · %1$s</string>
+    <string name="zo_msg_otp_copied">OTP %1$s panoya kopyalandı</string>
+    <string name="zo_msg_spam_badge">Spam</string>
+    <string name="zo_msg_pin_badge">Sabitlendi</string>
+    <string name="zo_msg_pinned">Görüşme sabitlendi</string>
+    <string name="zo_msg_unpinned">Görüşmenin sabitlemesi kaldırıldı</string>
+    <string name="zo_msg_action_pin">Görüşmeyi sabitle</string>
+    <string name="zo_msg_action_unpin">Sabitlemeyi kaldır</string>
+    <string name="zo_msg_cat_appearance">ZeroOne görünümü</string>
+    <string name="zo_msg_ui_style_title">Mesajlar görünümü</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED saf siyah</string>
+    <string name="zo_msg_amoled_dark_summary">Ayarlar › Koyu tema › Saf siyah ayarını izler</string>
+    <string name="zo_msg_cat_smart">ZeroOne akıllı mesajlaşma</string>
+    <string name="zo_msg_otp_detect_title">Akıllı OTP algılama</string>
+    <string name="zo_msg_otp_detect_summary">Bildirimlerde, gelen kutusunda ve sohbet balonlarında tek dokunuşla OTP kopyalama düğmesi göster</string>
+    <string name="zo_msg_quick_replies_title">Hızlı yanıtlar</string>
+    <string name="zo_msg_quick_replies_summary">Mesaj alanının üstünde hızlı yanıt şablonları göster</string>
+    <string name="zo_msg_quick_replies_edit_title">Hızlı yanıtları düzenle</string>
+    <string name="zo_msg_quick_replies_edit_summary">Hızlı yanıt ifadelerini özelleştir</string>
+    <string name="zo_msg_quick_replies_edit_hint">Yanıtları | veya yeni satırla ayır</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>Tamam, anladım!</item>
+        <item>Yoldayım</item>
+        <item>Bir dakika</item>
+        <item>Sonra dönüş yaparım</item>
+        <item>Teşekkürler!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">Spam filtresi anahtar kelimeleri</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d anahtar kelime ayarlandı</string>
+    <string name="zo_msg_spam_keywords_empty">Spam anahtar kelimesi ayarlanmadı</string>
+    <string name="zo_msg_spam_keywords_hint">Anahtar kelimeleri virgül veya yeni satırla ayırarak gir</string>
+    <string name="zo_msg_save">Kaydet</string>
+    <string name="zo_msg_reset">Sıfırla</string>
+    <string name="zo_msg_filter_vault">Kasa</string>
+    <string name="zo_msg_vault_prompt_title">Özel kasanın kilidini aç</string>
+    <string name="zo_msg_vault_prompt_subtitle">Gizli SMS görüşmelerini görmek için kimliğini doğrula</string>
+    <string name="zo_msg_vault_auth_unavailable">Biyometrik kimlik doğrulama kullanılamıyor</string>
+    <string name="zo_msg_vault_notif_title">Özel kasa</string>
+    <string name="zo_msg_vault_notif_body">Yeni gizli mesaj</string>
+    <string name="zo_msg_action_lock_vault">Özel kasaya taşı</string>
+    <string name="zo_msg_action_unlock_vault">Özel kasadan çıkar</string>
+    <string name="zo_msg_moved_to_vault">Özel kasaya taşındı</string>
+    <string name="zo_msg_removed_from_vault">Özel kasadan çıkarıldı</string>
+    <string name="zo_msg_copy_tracking_chip">Takip no. kopyala · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Kodu kopyala · %1$s</string>
+    <string name="zo_msg_tracking_copied">Takip no. %1$s kopyalandı</string>
+    <string name="zo_msg_code_copied">Kod %1$s kopyalandı</string>
+    <string name="zo_msg_mark_all_read">Tümünü okundu işaretle</string>
+    <string name="zo_msg_marked_all_read">%1$d görüşme okundu olarak işaretlendi</string>
+    <string name="zo_msg_none_unread">Tüm görüşmeler zaten okundu</string>
+    <string name="zo_msg_starred_title">Yıldızlı mesajlar</string>
+    <string name="zo_msg_starred_summary">Kaydedilen SMS\'leri görüntüle</string>
+    <string name="zo_msg_starred_empty">Henüz yıldızlı mesaj yok.\nBir mesaj balonuna uzun bas ve Yıldızla\'ya dokun.</string>
+    <string name="zo_msg_star">Yıldızla</string>
+    <string name="zo_msg_unstar">Yıldızı kaldır</string>
+    <string name="zo_msg_starred_added">Mesaj yıldızlandı</string>
+    <string name="zo_msg_starred_removed">Yıldızlılardan kaldırıldı</string>
+    <string name="zo_msg_copy">Kopyala</string>
+    <string name="zo_msg_copied">Panoya kopyalandı</string>
+    <string name="zo_msg_undo_sending">%1$d sn içinde gönderiliyor…</string>
+    <string name="zo_msg_undo">Geri al</string>
+    <string name="zo_msg_send_cancelled">Gönderim iptal edildi</string>
+    <string name="zo_msg_schedule_sms">SMS planla</string>
+    <string name="zo_msg_schedule_sim_subject">SIM değiştir / Konu ekle</string>
+    <string name="zo_msg_schedule_choose">Gönderme seçenekleri</string>
+    <string name="zo_msg_schedule_empty_text">Planlamak için önce bir mesaj yaz</string>
+    <string name="zo_msg_schedule_past_time">Lütfen gelecekte bir tarih ve saat seç</string>
+    <string name="zo_msg_scheduled_confirm">SMS %1$s için planlandı</string>
+    <string name="zo_msg_scheduled_title">Planlanmış mesajlar</string>
+    <string name="zo_msg_scheduled_summary">%1$d bekliyor</string>
+    <string name="zo_msg_scheduled_empty">Planlanmış mesaj yok</string>
+    <string name="zo_msg_scheduled_cancel_confirm">%1$s kişisine planlanmış SMS iptal edilsin mi?</string>
+    <string name="zo_msg_scheduled_cancelled">Planlanmış SMS iptal edildi</string>
+    <string name="zo_msg_open_whatsapp">WhatsApp\'ta aç</string>
+    <string name="zo_msg_open_telegram">Telegram\'da aç</string>
+    <string name="zo_msg_invalid_phone">Geçerli telefon numarası yok</string>
+    <string name="zo_msg_app_not_available">Uygulama veya tarayıcı kullanılamıyor</string>
+    <string name="zo_msg_auto_delete_otp_title">Eski OTP\'leri otomatik sil</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Asla</item>
+        <item>24 saat sonra</item>
+        <item>7 gün sonra</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">Spam\'i otomatik sustur ve arşivle</string>
+    <string name="zo_msg_auto_archive_spam_summary">Spam anahtar kelimeleriyle eşleşen gelen SMS\'leri sessizce arşivle</string>
+    <string name="zo_msg_undo_send_title">Gönderimi geri alma süresi</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Kapalı (hemen gönder)</item>
+        <item>3 saniye</item>
+        <item>5 saniye</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">Yedekleme ve araçlar</string>
+    <string name="zo_msg_backup_export_title">SMS\'leri JSON\'a yedekle</string>
+    <string name="zo_msg_backup_export_summary">Tüm yerel SMS\'leri bir JSON dosyasına aktar</string>
+    <string name="zo_msg_backup_import_title">SMS\'leri JSON\'dan geri yükle</string>
+    <string name="zo_msg_backup_import_summary">ZeroOne yedek dosyasından kopya olmayan SMS\'leri içe aktar</string>
+    <string name="zo_msg_backup_exported">%1$d SMS dışa aktarıldı</string>
+    <string name="zo_msg_backup_imported">%1$d SMS geri yüklendi</string>
+    <string name="zo_msg_backup_failed">Yedekleme/geri yükleme başarısız</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

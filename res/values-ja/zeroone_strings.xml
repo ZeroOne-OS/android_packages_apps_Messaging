@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">メッセージ</string>
+    <string name="zo_msg_search_hint">メッセージ、認証コード、番号を検索…</string>
+    <string name="zo_msg_filter_all">すべて</string>
+    <string name="zo_msg_filter_unread">未読</string>
+    <string name="zo_msg_filter_otp">認証コード</string>
+    <string name="zo_msg_filter_personal">個人</string>
+    <string name="zo_msg_filter_spam">迷惑メッセージ</string>
+    <string name="zo_msg_copy_otp_action">%1$s をコピー</string>
+    <string name="zo_msg_copy_otp_chip">認証コードをコピー · %1$s</string>
+    <string name="zo_msg_otp_copied">認証コード %1$s をクリップボードにコピーしました</string>
+    <string name="zo_msg_spam_badge">迷惑</string>
+    <string name="zo_msg_pin_badge">固定</string>
+    <string name="zo_msg_pinned">スレッドを固定しました</string>
+    <string name="zo_msg_unpinned">スレッドの固定を解除しました</string>
+    <string name="zo_msg_action_pin">スレッドを固定</string>
+    <string name="zo_msg_action_unpin">スレッドの固定を解除</string>
+    <string name="zo_msg_cat_appearance">ZeroOne のビジュアル スタイル</string>
+    <string name="zo_msg_ui_style_title">メッセージのビジュアル スタイル</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED ピュアブラック</string>
+    <string name="zo_msg_amoled_dark_summary">設定 › ダークテーマ › ピュアブラック に従います</string>
+    <string name="zo_msg_cat_smart">ZeroOne スマート メッセージ</string>
+    <string name="zo_msg_otp_detect_title">スマート認証コード検出</string>
+    <string name="zo_msg_otp_detect_summary">通知、受信トレイ、吹き出しにワンタップの認証コードコピーボタンを表示</string>
+    <string name="zo_msg_quick_replies_title">クイック返信チップ</string>
+    <string name="zo_msg_quick_replies_summary">入力欄の上にワンタップのクイック返信テンプレートを表示</string>
+    <string name="zo_msg_quick_replies_edit_title">クイック返信テンプレートを編集</string>
+    <string name="zo_msg_quick_replies_edit_summary">ワンタップ返信のフレーズをカスタマイズ</string>
+    <string name="zo_msg_quick_replies_edit_hint">返信は | または改行で区切ってください</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>了解です！</item>
+        <item>向かっています</item>
+        <item>少々お待ちください</item>
+        <item>後で折り返します</item>
+        <item>ありがとうございます！</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">迷惑フィルタのキーワード</string>
+    <string name="zo_msg_spam_keywords_summary">%1$d 件のキーワードを設定済み</string>
+    <string name="zo_msg_spam_keywords_empty">迷惑キーワードは設定されていません</string>
+    <string name="zo_msg_spam_keywords_hint">キーワードをカンマまたは改行で区切って入力</string>
+    <string name="zo_msg_save">保存</string>
+    <string name="zo_msg_reset">リセット</string>
+    <string name="zo_msg_filter_vault">保管庫</string>
+    <string name="zo_msg_vault_prompt_title">プライベート保管庫のロックを解除</string>
+    <string name="zo_msg_vault_prompt_subtitle">非表示の SMS スレッドを表示するには認証してください</string>
+    <string name="zo_msg_vault_auth_unavailable">生体認証を利用できません</string>
+    <string name="zo_msg_vault_notif_title">プライベート保管庫</string>
+    <string name="zo_msg_vault_notif_body">新しい非表示メッセージ</string>
+    <string name="zo_msg_action_lock_vault">プライベート保管庫に移動</string>
+    <string name="zo_msg_action_unlock_vault">プライベート保管庫から削除</string>
+    <string name="zo_msg_moved_to_vault">プライベート保管庫に移動しました</string>
+    <string name="zo_msg_removed_from_vault">プライベート保管庫から削除しました</string>
+    <string name="zo_msg_copy_tracking_chip">追跡番号をコピー · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">コードをコピー · %1$s</string>
+    <string name="zo_msg_tracking_copied">追跡番号 %1$s をコピーしました</string>
+    <string name="zo_msg_code_copied">コード %1$s をコピーしました</string>
+    <string name="zo_msg_mark_all_read">すべて既読にする</string>
+    <string name="zo_msg_marked_all_read">%1$d 件のスレッドを既読にしました</string>
+    <string name="zo_msg_none_unread">すべてのスレッドは既読です</string>
+    <string name="zo_msg_starred_title">スター付きメッセージ</string>
+    <string name="zo_msg_starred_summary">ブックマークした SMS を表示</string>
+    <string name="zo_msg_starred_empty">スター付きメッセージはまだありません。\nメッセージを長押しして [スター] をタップしてください。</string>
+    <string name="zo_msg_star">スター</string>
+    <string name="zo_msg_unstar">スターを外す</string>
+    <string name="zo_msg_starred_added">スターを付けました</string>
+    <string name="zo_msg_starred_removed">スターを外しました</string>
+    <string name="zo_msg_copy">コピー</string>
+    <string name="zo_msg_copied">クリップボードにコピーしました</string>
+    <string name="zo_msg_undo_sending">%1$d 秒後に送信…</string>
+    <string name="zo_msg_undo">元に戻す</string>
+    <string name="zo_msg_send_cancelled">送信を取り消しました</string>
+    <string name="zo_msg_schedule_sms">SMS を予約</string>
+    <string name="zo_msg_schedule_sim_subject">SIM の切り替え / 件名を追加</string>
+    <string name="zo_msg_schedule_choose">送信オプション</string>
+    <string name="zo_msg_schedule_empty_text">予約するには先にメッセージを入力してください</string>
+    <string name="zo_msg_schedule_past_time">未来の日時を選択してください</string>
+    <string name="zo_msg_scheduled_confirm">%1$s に SMS を予約しました</string>
+    <string name="zo_msg_scheduled_title">予約済みメッセージ</string>
+    <string name="zo_msg_scheduled_summary">%1$d 件が保留中</string>
+    <string name="zo_msg_scheduled_empty">予約済みメッセージはありません</string>
+    <string name="zo_msg_scheduled_cancel_confirm">%1$s への予約 SMS を取り消しますか？</string>
+    <string name="zo_msg_scheduled_cancelled">予約 SMS を取り消しました</string>
+    <string name="zo_msg_open_whatsapp">WhatsApp で開く</string>
+    <string name="zo_msg_open_telegram">Telegram で開く</string>
+    <string name="zo_msg_invalid_phone">有効な電話番号がありません</string>
+    <string name="zo_msg_app_not_available">アプリまたはブラウザを利用できません</string>
+    <string name="zo_msg_auto_delete_otp_title">古い認証コードを自動削除</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>しない</item>
+        <item>24 時間後</item>
+        <item>7 日後</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">迷惑メッセージを自動でミュートしてアーカイブ</string>
+    <string name="zo_msg_auto_archive_spam_summary">迷惑キーワードに一致する受信 SMS を通知なしでアーカイブします</string>
+    <string name="zo_msg_undo_send_title">送信取り消しの待ち時間</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>オフ (すぐに送信)</item>
+        <item>3 秒</item>
+        <item>5 秒</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">バックアップとツール</string>
+    <string name="zo_msg_backup_export_title">SMS を JSON にバックアップ</string>
+    <string name="zo_msg_backup_export_summary">端末内のすべての SMS を JSON ファイルにエクスポート</string>
+    <string name="zo_msg_backup_import_title">JSON から SMS を復元</string>
+    <string name="zo_msg_backup_import_summary">ZeroOne のバックアップ ファイルから重複しない SMS をインポート</string>
+    <string name="zo_msg_backup_exported">%1$d 件の SMS をエクスポートしました</string>
+    <string name="zo_msg_backup_imported">%1$d 件の SMS を復元しました</string>
+    <string name="zo_msg_backup_failed">バックアップ/復元に失敗しました</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

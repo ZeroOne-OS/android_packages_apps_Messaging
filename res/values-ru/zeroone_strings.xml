@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">Сообщения</string>
+    <string name="zo_msg_search_hint">Поиск сообщений, кодов, номеров…</string>
+    <string name="zo_msg_filter_all">Все</string>
+    <string name="zo_msg_filter_unread">Непрочитанные</string>
+    <string name="zo_msg_filter_otp">Коды</string>
+    <string name="zo_msg_filter_personal">Личные</string>
+    <string name="zo_msg_filter_spam">Спам</string>
+    <string name="zo_msg_copy_otp_action">Копировать %1$s</string>
+    <string name="zo_msg_copy_otp_chip">Копировать код · %1$s</string>
+    <string name="zo_msg_otp_copied">Код %1$s скопирован в буфер обмена</string>
+    <string name="zo_msg_spam_badge">Спам</string>
+    <string name="zo_msg_pin_badge">Закреплено</string>
+    <string name="zo_msg_pinned">Чат закреплён</string>
+    <string name="zo_msg_unpinned">Чат откреплён</string>
+    <string name="zo_msg_action_pin">Закрепить чат</string>
+    <string name="zo_msg_action_unpin">Открепить чат</string>
+    <string name="zo_msg_cat_appearance">Оформление ZeroOne</string>
+    <string name="zo_msg_ui_style_title">Оформление Сообщений</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">Чистый чёрный AMOLED</string>
+    <string name="zo_msg_amoled_dark_summary">Следует Настройки › Тёмная тема › Чистый чёрный</string>
+    <string name="zo_msg_cat_smart">Умные сообщения ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">Умное распознавание кодов</string>
+    <string name="zo_msg_otp_detect_summary">Показывать кнопку копирования кода в уведомлениях, списке чатов и сообщениях</string>
+    <string name="zo_msg_quick_replies_title">Быстрые ответы</string>
+    <string name="zo_msg_quick_replies_summary">Показывать шаблоны быстрых ответов над полем ввода</string>
+    <string name="zo_msg_quick_replies_edit_title">Изменить быстрые ответы</string>
+    <string name="zo_msg_quick_replies_edit_summary">Настроить фразы быстрых ответов</string>
+    <string name="zo_msg_quick_replies_edit_hint">Разделяйте ответы символом | или новой строкой</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>Хорошо, понял!</item>
+        <item>Уже еду</item>
+        <item>Минутку</item>
+        <item>Перезвоню позже</item>
+        <item>Спасибо!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">Ключевые слова спам-фильтра</string>
+    <string name="zo_msg_spam_keywords_summary">Задано ключевых слов: %1$d</string>
+    <string name="zo_msg_spam_keywords_empty">Ключевые слова спама не заданы</string>
+    <string name="zo_msg_spam_keywords_hint">Введите ключевые слова через запятую или с новой строки</string>
+    <string name="zo_msg_save">Сохранить</string>
+    <string name="zo_msg_reset">Сбросить</string>
+    <string name="zo_msg_filter_vault">Сейф</string>
+    <string name="zo_msg_vault_prompt_title">Разблокировать личный сейф</string>
+    <string name="zo_msg_vault_prompt_subtitle">Подтвердите личность, чтобы увидеть скрытые чаты</string>
+    <string name="zo_msg_vault_auth_unavailable">Биометрическая аутентификация недоступна</string>
+    <string name="zo_msg_vault_notif_title">Личный сейф</string>
+    <string name="zo_msg_vault_notif_body">Новое скрытое сообщение</string>
+    <string name="zo_msg_action_lock_vault">Переместить в личный сейф</string>
+    <string name="zo_msg_action_unlock_vault">Убрать из личного сейфа</string>
+    <string name="zo_msg_moved_to_vault">Перемещено в личный сейф</string>
+    <string name="zo_msg_removed_from_vault">Убрано из личного сейфа</string>
+    <string name="zo_msg_copy_tracking_chip">Копировать трек-номер · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">Копировать код · %1$s</string>
+    <string name="zo_msg_tracking_copied">Трек-номер %1$s скопирован</string>
+    <string name="zo_msg_code_copied">Код %1$s скопирован</string>
+    <string name="zo_msg_mark_all_read">Прочитать все</string>
+    <string name="zo_msg_marked_all_read">Отмечено как прочитанное: %1$d</string>
+    <string name="zo_msg_none_unread">Все чаты уже прочитаны</string>
+    <string name="zo_msg_starred_title">Избранные сообщения</string>
+    <string name="zo_msg_starred_summary">Просмотр сохранённых SMS</string>
+    <string name="zo_msg_starred_empty">Избранных сообщений пока нет.\nНажмите и удерживайте сообщение, затем выберите «В избранное».</string>
+    <string name="zo_msg_star">В избранное</string>
+    <string name="zo_msg_unstar">Убрать из избранного</string>
+    <string name="zo_msg_starred_added">Добавлено в избранное</string>
+    <string name="zo_msg_starred_removed">Убрано из избранного</string>
+    <string name="zo_msg_copy">Копировать</string>
+    <string name="zo_msg_copied">Скопировано в буфер обмена</string>
+    <string name="zo_msg_undo_sending">Отправка через %1$d с…</string>
+    <string name="zo_msg_undo">Отменить</string>
+    <string name="zo_msg_send_cancelled">Отправка отменена</string>
+    <string name="zo_msg_schedule_sms">Запланировать SMS</string>
+    <string name="zo_msg_schedule_sim_subject">Сменить SIM / добавить тему</string>
+    <string name="zo_msg_schedule_choose">Параметры отправки</string>
+    <string name="zo_msg_schedule_empty_text">Сначала введите сообщение, чтобы запланировать его</string>
+    <string name="zo_msg_schedule_past_time">Выберите дату и время в будущем</string>
+    <string name="zo_msg_scheduled_confirm">SMS запланировано на %1$s</string>
+    <string name="zo_msg_scheduled_title">Запланированные сообщения</string>
+    <string name="zo_msg_scheduled_summary">Ожидают: %1$d</string>
+    <string name="zo_msg_scheduled_empty">Нет запланированных сообщений</string>
+    <string name="zo_msg_scheduled_cancel_confirm">Отменить запланированное SMS для %1$s?</string>
+    <string name="zo_msg_scheduled_cancelled">Запланированное SMS отменено</string>
+    <string name="zo_msg_open_whatsapp">Открыть в WhatsApp</string>
+    <string name="zo_msg_open_telegram">Открыть в Telegram</string>
+    <string name="zo_msg_invalid_phone">Нет действительного номера телефона</string>
+    <string name="zo_msg_app_not_available">Приложение или браузер недоступны</string>
+    <string name="zo_msg_auto_delete_otp_title">Автоудаление старых кодов</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>Никогда</item>
+        <item>Через 24 часа</item>
+        <item>Через 7 дней</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">Автоматически заглушать и архивировать спам</string>
+    <string name="zo_msg_auto_archive_spam_summary">Тихо архивировать входящие SMS со спам-словами</string>
+    <string name="zo_msg_undo_send_title">Задержка для отмены отправки</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>Выкл. (отправлять сразу)</item>
+        <item>3 секунды</item>
+        <item>5 секунд</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">Резервные копии и инструменты</string>
+    <string name="zo_msg_backup_export_title">Резервная копия SMS в JSON</string>
+    <string name="zo_msg_backup_export_summary">Экспортировать все SMS на устройстве в файл JSON</string>
+    <string name="zo_msg_backup_import_title">Восстановить SMS из JSON</string>
+    <string name="zo_msg_backup_import_summary">Импортировать SMS без дубликатов из копии ZeroOne</string>
+    <string name="zo_msg_backup_exported">Экспортировано SMS: %1$d</string>
+    <string name="zo_msg_backup_imported">Восстановлено SMS: %1$d</string>
+    <string name="zo_msg_backup_failed">Ошибка резервного копирования/восстановления</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

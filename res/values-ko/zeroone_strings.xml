@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">메시지</string>
+    <string name="zo_msg_search_hint">메시지, 인증번호, 번호 검색…</string>
+    <string name="zo_msg_filter_all">전체</string>
+    <string name="zo_msg_filter_unread">읽지 않음</string>
+    <string name="zo_msg_filter_otp">인증번호</string>
+    <string name="zo_msg_filter_personal">개인</string>
+    <string name="zo_msg_filter_spam">스팸</string>
+    <string name="zo_msg_copy_otp_action">%1$s 복사</string>
+    <string name="zo_msg_copy_otp_chip">인증번호 복사 · %1$s</string>
+    <string name="zo_msg_otp_copied">인증번호 %1$s이(가) 클립보드에 복사됨</string>
+    <string name="zo_msg_spam_badge">스팸</string>
+    <string name="zo_msg_pin_badge">고정됨</string>
+    <string name="zo_msg_pinned">대화를 고정함</string>
+    <string name="zo_msg_unpinned">대화 고정 해제됨</string>
+    <string name="zo_msg_action_pin">대화 고정</string>
+    <string name="zo_msg_action_unpin">대화 고정 해제</string>
+    <string name="zo_msg_cat_appearance">ZeroOne 시각 스타일</string>
+    <string name="zo_msg_ui_style_title">메시지 시각 스타일</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED 퓨어 블랙</string>
+    <string name="zo_msg_amoled_dark_summary">설정 › 어두운 테마 › 퓨어 블랙을 따릅니다</string>
+    <string name="zo_msg_cat_smart">ZeroOne 스마트 메시지</string>
+    <string name="zo_msg_otp_detect_title">스마트 인증번호 감지</string>
+    <string name="zo_msg_otp_detect_summary">알림, 받은편지함, 말풍선에 원탭 인증번호 복사 버튼 표시</string>
+    <string name="zo_msg_quick_replies_title">빠른 답장 칩</string>
+    <string name="zo_msg_quick_replies_summary">입력창 위에 원탭 빠른 답장 템플릿 표시</string>
+    <string name="zo_msg_quick_replies_edit_title">빠른 답장 템플릿 편집</string>
+    <string name="zo_msg_quick_replies_edit_summary">원탭 빠른 답장 문구 맞춤설정</string>
+    <string name="zo_msg_quick_replies_edit_hint">답장은 | 또는 줄바꿈으로 구분하세요</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>네, 알겠습니다!</item>
+        <item>가는 중이에요</item>
+        <item>잠시만요</item>
+        <item>나중에 연락드릴게요</item>
+        <item>감사합니다!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">스팸 필터 키워드</string>
+    <string name="zo_msg_spam_keywords_summary">키워드 %1$d개 설정됨</string>
+    <string name="zo_msg_spam_keywords_empty">설정된 스팸 키워드 없음</string>
+    <string name="zo_msg_spam_keywords_hint">키워드를 쉼표나 줄바꿈으로 구분해 입력하세요</string>
+    <string name="zo_msg_save">저장</string>
+    <string name="zo_msg_reset">초기화</string>
+    <string name="zo_msg_filter_vault">보관함</string>
+    <string name="zo_msg_vault_prompt_title">비공개 보관함 잠금 해제</string>
+    <string name="zo_msg_vault_prompt_subtitle">숨긴 SMS 대화를 보려면 인증하세요</string>
+    <string name="zo_msg_vault_auth_unavailable">생체 인증을 사용할 수 없습니다</string>
+    <string name="zo_msg_vault_notif_title">비공개 보관함</string>
+    <string name="zo_msg_vault_notif_body">새 숨긴 메시지</string>
+    <string name="zo_msg_action_lock_vault">비공개 보관함으로 이동</string>
+    <string name="zo_msg_action_unlock_vault">비공개 보관함에서 제거</string>
+    <string name="zo_msg_moved_to_vault">비공개 보관함으로 이동됨</string>
+    <string name="zo_msg_removed_from_vault">비공개 보관함에서 제거됨</string>
+    <string name="zo_msg_copy_tracking_chip">운송장 번호 복사 · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">코드 복사 · %1$s</string>
+    <string name="zo_msg_tracking_copied">운송장 번호 %1$s 복사됨</string>
+    <string name="zo_msg_code_copied">코드 %1$s 복사됨</string>
+    <string name="zo_msg_mark_all_read">모두 읽음으로 표시</string>
+    <string name="zo_msg_marked_all_read">대화 %1$d개를 읽음으로 표시함</string>
+    <string name="zo_msg_none_unread">모든 대화를 이미 읽었습니다</string>
+    <string name="zo_msg_starred_title">별표 메시지</string>
+    <string name="zo_msg_starred_summary">북마크한 SMS 보기</string>
+    <string name="zo_msg_starred_empty">아직 별표 메시지가 없습니다.\n말풍선을 길게 누른 후 별표를 탭하세요.</string>
+    <string name="zo_msg_star">별표</string>
+    <string name="zo_msg_unstar">별표 해제</string>
+    <string name="zo_msg_starred_added">메시지에 별표 표시됨</string>
+    <string name="zo_msg_starred_removed">별표에서 제거됨</string>
+    <string name="zo_msg_copy">복사</string>
+    <string name="zo_msg_copied">클립보드에 복사됨</string>
+    <string name="zo_msg_undo_sending">%1$d초 후 전송…</string>
+    <string name="zo_msg_undo">실행취소</string>
+    <string name="zo_msg_send_cancelled">메시지 전송 취소됨</string>
+    <string name="zo_msg_schedule_sms">SMS 예약</string>
+    <string name="zo_msg_schedule_sim_subject">SIM 변경 / 제목 추가</string>
+    <string name="zo_msg_schedule_choose">전송 옵션</string>
+    <string name="zo_msg_schedule_empty_text">예약하려면 먼저 메시지를 입력하세요</string>
+    <string name="zo_msg_schedule_past_time">미래의 날짜와 시간을 선택하세요</string>
+    <string name="zo_msg_scheduled_confirm">%1$s에 SMS 예약됨</string>
+    <string name="zo_msg_scheduled_title">예약된 메시지</string>
+    <string name="zo_msg_scheduled_summary">%1$d개 대기 중</string>
+    <string name="zo_msg_scheduled_empty">예약된 메시지 없음</string>
+    <string name="zo_msg_scheduled_cancel_confirm">%1$s에게 보낼 예약 SMS를 취소할까요?</string>
+    <string name="zo_msg_scheduled_cancelled">예약 SMS 취소됨</string>
+    <string name="zo_msg_open_whatsapp">WhatsApp에서 열기</string>
+    <string name="zo_msg_open_telegram">Telegram에서 열기</string>
+    <string name="zo_msg_invalid_phone">유효한 전화번호가 없습니다</string>
+    <string name="zo_msg_app_not_available">앱 또는 브라우저를 사용할 수 없습니다</string>
+    <string name="zo_msg_auto_delete_otp_title">오래된 인증번호 자동 삭제</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>안 함</item>
+        <item>24시간 후</item>
+        <item>7일 후</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">스팸 자동 무음 및 보관</string>
+    <string name="zo_msg_auto_archive_spam_summary">스팸 키워드와 일치하는 수신 SMS를 조용히 보관합니다</string>
+    <string name="zo_msg_undo_send_title">전송 취소 대기 시간</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>사용 안 함 (즉시 전송)</item>
+        <item>3초</item>
+        <item>5초</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">백업 및 도구</string>
+    <string name="zo_msg_backup_export_title">SMS를 JSON으로 백업</string>
+    <string name="zo_msg_backup_export_summary">기기의 모든 SMS를 JSON 파일로 내보내기</string>
+    <string name="zo_msg_backup_import_title">JSON에서 SMS 복원</string>
+    <string name="zo_msg_backup_import_summary">ZeroOne 백업 파일에서 중복되지 않은 SMS 가져오기</string>
+    <string name="zo_msg_backup_exported">SMS %1$d개 내보냄</string>
+    <string name="zo_msg_backup_imported">SMS %1$d개 복원됨</string>
+    <string name="zo_msg_backup_failed">백업/복원 실패</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>

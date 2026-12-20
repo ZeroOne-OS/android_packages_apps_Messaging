@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="zo_msg_header_title">ข้อความ</string>
+    <string name="zo_msg_search_hint">ค้นหาข้อความ OTP หมายเลข…</string>
+    <string name="zo_msg_filter_all">ทั้งหมด</string>
+    <string name="zo_msg_filter_unread">ยังไม่อ่าน</string>
+    <string name="zo_msg_filter_otp">OTP</string>
+    <string name="zo_msg_filter_personal">ส่วนตัว</string>
+    <string name="zo_msg_filter_spam">สแปม</string>
+    <string name="zo_msg_copy_otp_action">คัดลอก %1$s</string>
+    <string name="zo_msg_copy_otp_chip">คัดลอก OTP · %1$s</string>
+    <string name="zo_msg_otp_copied">คัดลอก OTP %1$s ไปยังคลิปบอร์ดแล้ว</string>
+    <string name="zo_msg_spam_badge">สแปม</string>
+    <string name="zo_msg_pin_badge">ปักหมุดแล้ว</string>
+    <string name="zo_msg_pinned">ปักหมุดการสนทนาแล้ว</string>
+    <string name="zo_msg_unpinned">เลิกปักหมุดการสนทนาแล้ว</string>
+    <string name="zo_msg_action_pin">ปักหมุดการสนทนา</string>
+    <string name="zo_msg_action_unpin">เลิกปักหมุดการสนทนา</string>
+    <string name="zo_msg_cat_appearance">สไตล์ภาพ ZeroOne</string>
+    <string name="zo_msg_ui_style_title">สไตล์ภาพของข้อความ</string>
+    <string-array name="zo_msg_ui_style_entries">
+        <item>Material 3 Expressive</item>
+        <item>Soft Depth UI</item>
+    </string-array>
+    <string name="zo_msg_amoled_dark_title">AMOLED สีดำสนิท</string>
+    <string name="zo_msg_amoled_dark_summary">ตาม การตั้งค่า › ธีมมืด › สีดำสนิท</string>
+    <string name="zo_msg_cat_smart">การส่งข้อความอัจฉริยะ ZeroOne</string>
+    <string name="zo_msg_otp_detect_title">ตรวจจับ OTP อัจฉริยะ</string>
+    <string name="zo_msg_otp_detect_summary">แสดงปุ่มคัดลอก OTP แบบแตะเดียวในการแจ้งเตือน กล่องข้อความ และบับเบิลแชท</string>
+    <string name="zo_msg_quick_replies_title">ชิปตอบกลับด่วน</string>
+    <string name="zo_msg_quick_replies_summary">แสดงเทมเพลตตอบกลับด่วนแบบแตะเดียวเหนือช่องพิมพ์ข้อความ</string>
+    <string name="zo_msg_quick_replies_edit_title">แก้ไขเทมเพลตตอบกลับด่วน</string>
+    <string name="zo_msg_quick_replies_edit_summary">ปรับแต่งข้อความตอบกลับด่วน</string>
+    <string name="zo_msg_quick_replies_edit_hint">คั่นคำตอบด้วย | หรือขึ้นบรรทัดใหม่</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>โอเค รับทราบ!</item>
+        <item>กำลังไป</item>
+        <item>รอสักครู่</item>
+        <item>แล้วจะติดต่อกลับ</item>
+        <item>ขอบคุณ!</item>
+    </string-array>
+    <string name="zo_msg_spam_keywords_title">คีย์เวิร์ดตัวกรองสแปม</string>
+    <string name="zo_msg_spam_keywords_summary">ตั้งค่าคีย์เวิร์ดแล้ว %1$d คำ</string>
+    <string name="zo_msg_spam_keywords_empty">ยังไม่ได้ตั้งค่าคีย์เวิร์ดสแปม</string>
+    <string name="zo_msg_spam_keywords_hint">ป้อนคีย์เวิร์ดโดยคั่นด้วยจุลภาคหรือขึ้นบรรทัดใหม่</string>
+    <string name="zo_msg_save">บันทึก</string>
+    <string name="zo_msg_reset">รีเซ็ต</string>
+    <string name="zo_msg_filter_vault">ตู้เซฟ</string>
+    <string name="zo_msg_vault_prompt_title">ปลดล็อกตู้เซฟส่วนตัว</string>
+    <string name="zo_msg_vault_prompt_subtitle">ยืนยันตัวตนเพื่อดูการสนทนา SMS ที่ซ่อนไว้</string>
+    <string name="zo_msg_vault_auth_unavailable">ไม่สามารถใช้การยืนยันตัวตนด้วยไบโอเมตริก</string>
+    <string name="zo_msg_vault_notif_title">ตู้เซฟส่วนตัว</string>
+    <string name="zo_msg_vault_notif_body">ข้อความที่ซ่อนใหม่</string>
+    <string name="zo_msg_action_lock_vault">ย้ายไปตู้เซฟส่วนตัว</string>
+    <string name="zo_msg_action_unlock_vault">นำออกจากตู้เซฟส่วนตัว</string>
+    <string name="zo_msg_moved_to_vault">ย้ายไปตู้เซฟส่วนตัวแล้ว</string>
+    <string name="zo_msg_removed_from_vault">นำออกจากตู้เซฟส่วนตัวแล้ว</string>
+    <string name="zo_msg_copy_tracking_chip">คัดลอกเลขพัสดุ · %1$s</string>
+    <string name="zo_msg_copy_booking_chip">คัดลอกรหัส · %1$s</string>
+    <string name="zo_msg_tracking_copied">คัดลอกเลขพัสดุ %1$s แล้ว</string>
+    <string name="zo_msg_code_copied">คัดลอกรหัส %1$s แล้ว</string>
+    <string name="zo_msg_mark_all_read">ทำเครื่องหมายว่าอ่านทั้งหมด</string>
+    <string name="zo_msg_marked_all_read">ทำเครื่องหมายว่าอ่านแล้ว %1$d การสนทนา</string>
+    <string name="zo_msg_none_unread">อ่านการสนทนาทั้งหมดแล้ว</string>
+    <string name="zo_msg_starred_title">ข้อความที่ติดดาว</string>
+    <string name="zo_msg_starred_summary">ดู SMS ที่บุ๊กมาร์กไว้</string>
+    <string name="zo_msg_starred_empty">ยังไม่มีข้อความที่ติดดาว\nกดบับเบิลข้อความค้างไว้แล้วแตะติดดาว</string>
+    <string name="zo_msg_star">ติดดาว</string>
+    <string name="zo_msg_unstar">เลิกติดดาว</string>
+    <string name="zo_msg_starred_added">ติดดาวข้อความแล้ว</string>
+    <string name="zo_msg_starred_removed">นำออกจากรายการติดดาวแล้ว</string>
+    <string name="zo_msg_copy">คัดลอก</string>
+    <string name="zo_msg_copied">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+    <string name="zo_msg_undo_sending">จะส่งใน %1$d วินาที…</string>
+    <string name="zo_msg_undo">เลิกทำ</string>
+    <string name="zo_msg_send_cancelled">ยกเลิกการส่งข้อความแล้ว</string>
+    <string name="zo_msg_schedule_sms">ตั้งเวลา SMS</string>
+    <string name="zo_msg_schedule_sim_subject">เปลี่ยน SIM / เพิ่มหัวเรื่อง</string>
+    <string name="zo_msg_schedule_choose">ตัวเลือกการส่ง</string>
+    <string name="zo_msg_schedule_empty_text">พิมพ์ข้อความก่อนเพื่อตั้งเวลา</string>
+    <string name="zo_msg_schedule_past_time">โปรดเลือกวันที่และเวลาในอนาคต</string>
+    <string name="zo_msg_scheduled_confirm">ตั้งเวลา SMS ไว้ที่ %1$s แล้ว</string>
+    <string name="zo_msg_scheduled_title">ข้อความที่ตั้งเวลาไว้</string>
+    <string name="zo_msg_scheduled_summary">รอส่ง %1$d รายการ</string>
+    <string name="zo_msg_scheduled_empty">ไม่มีข้อความที่ตั้งเวลาไว้</string>
+    <string name="zo_msg_scheduled_cancel_confirm">ยกเลิก SMS ที่ตั้งเวลาส่งถึง %1$s ไหม</string>
+    <string name="zo_msg_scheduled_cancelled">ยกเลิก SMS ที่ตั้งเวลาไว้แล้ว</string>
+    <string name="zo_msg_open_whatsapp">เปิดใน WhatsApp</string>
+    <string name="zo_msg_open_telegram">เปิดใน Telegram</string>
+    <string name="zo_msg_invalid_phone">ไม่มีหมายเลขโทรศัพท์ที่ถูกต้อง</string>
+    <string name="zo_msg_app_not_available">ไม่มีแอปหรือเบราว์เซอร์</string>
+    <string name="zo_msg_auto_delete_otp_title">ลบ OTP เก่าอัตโนมัติ</string>
+    <string-array name="zo_msg_auto_delete_otp_entries">
+        <item>ไม่ต้องลบ</item>
+        <item>หลังจาก 24 ชั่วโมง</item>
+        <item>หลังจาก 7 วัน</item>
+    </string-array>
+    <string name="zo_msg_auto_archive_spam_title">ปิดเสียงและเก็บถาวรสแปมอัตโนมัติ</string>
+    <string name="zo_msg_auto_archive_spam_summary">เก็บถาวร SMS ขาเข้าที่ตรงกับคีย์เวิร์ดสแปมแบบเงียบ</string>
+    <string name="zo_msg_undo_send_title">เวลาสำหรับเลิกส่ง</string>
+    <string-array name="zo_msg_undo_send_entries">
+        <item>ปิด (ส่งทันที)</item>
+        <item>3 วินาที</item>
+        <item>5 วินาที</item>
+    </string-array>
+    <string name="zo_msg_cat_backup">การสำรองข้อมูลและเครื่องมือ</string>
+    <string name="zo_msg_backup_export_title">สำรอง SMS เป็น JSON</string>
+    <string name="zo_msg_backup_export_summary">ส่งออก SMS ทั้งหมดในเครื่องเป็นไฟล์ JSON</string>
+    <string name="zo_msg_backup_import_title">กู้คืน SMS จาก JSON</string>
+    <string name="zo_msg_backup_import_summary">นำเข้า SMS ที่ไม่ซ้ำจากไฟล์สำรอง ZeroOne</string>
+    <string name="zo_msg_backup_exported">ส่งออก SMS แล้ว %1$d ข้อความ</string>
+    <string name="zo_msg_backup_imported">กู้คืน SMS แล้ว %1$d ข้อความ</string>
+    <string name="zo_msg_backup_failed">สำรอง/กู้คืนไม่สำเร็จ</string>
+    <string name="zo_msg_sim_pill">SIM %1$d</string>
+</resources>
