@@ -48,6 +48,14 @@
     <string name="zo_msg_quick_replies_edit_title">Edit quick reply templates</string>
     <string name="zo_msg_quick_replies_edit_summary">Customize 1-tap quick reply phrases</string>
     <string name="zo_msg_quick_replies_edit_hint">Separate replies with | or new lines</string>
+    <!-- Default quick reply templates, shown until the user edits them. Keep each one short. -->
+    <string-array name="zo_msg_quick_replies_default">
+        <item>OK, got it!</item>
+        <item>On my way</item>
+        <item>Just a moment</item>
+        <item>I\'ll get back to you later</item>
+        <item>Thank you!</item>
+    </string-array>
     <string name="zo_msg_spam_keywords_title">Spam filter keywords</string>
     <string name="zo_msg_spam_keywords_summary">%1$d keywords configured</string>
     <string name="zo_msg_spam_keywords_empty">No spam keywords configured</string>

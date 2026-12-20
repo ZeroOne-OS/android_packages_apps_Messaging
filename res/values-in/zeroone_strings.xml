@@ -40,6 +40,13 @@
     <string name="zo_msg_quick_replies_edit_title">Ubah template balas cepat</string>
     <string name="zo_msg_quick_replies_edit_summary">Sesuaikan kalimat balasan cepat 1-tap</string>
     <string name="zo_msg_quick_replies_edit_hint">Pisahkan balasan dengan | atau baris baru</string>
+    <string-array name="zo_msg_quick_replies_default">
+        <item>Oke, siap!</item>
+        <item>Sedang di jalan</item>
+        <item>Sebentar ya</item>
+        <item>Nanti saya hubungi lagi</item>
+        <item>Terima kasih!</item>
+    </string-array>
     <string name="zo_msg_spam_keywords_title">Kata kunci filter spam</string>
     <string name="zo_msg_spam_keywords_summary">%1$d kata kunci diatur</string>
     <string name="zo_msg_spam_keywords_empty">Belum ada kata kunci spam</string>

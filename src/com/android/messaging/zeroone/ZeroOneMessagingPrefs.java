@@ -12,6 +12,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.android.messaging.R;
 import com.android.messaging.util.BuglePrefs;
 
 import org.json.JSONArray;
@@ -92,8 +93,18 @@ public final class ZeroOneMessagingPrefs {
         }
     }
 
-    private static final String DEFAULT_QUICK_REPLIES =
-            "Oke, siap!|Sedang di jalan|Sebentar ya|Nanti saya hubungi lagi|Terima kasih!";
+    /**
+     * The Indonesian templates that used to be the default for every language. A saved list that
+     * is still exactly these was saved unchanged from the editor, so it follows the localized
+     * default instead of staying Indonesian on other languages.
+     */
+    private static final List<String> LEGACY_QUICK_REPLIES =
+            Arrays.asList(
+                    "Oke, siap!",
+                    "Sedang di jalan",
+                    "Sebentar ya",
+                    "Nanti saya hubungi lagi",
+                    "Terima kasih!");
 
     private static final String DEFAULT_SPAM_KEYWORDS =
             "pinjol,dana cepat,slot gacor,judi online,menang undian,hadiah langsung,klik link,togel";
@@ -174,31 +185,46 @@ public final class ZeroOneMessagingPrefs {
 
     @NonNull
     public static List<String> getQuickReplies(@NonNull Context context) {
-        String raw = getPrefs(context).getString(KEY_QUICK_REPLIES_LIST, DEFAULT_QUICK_REPLIES);
-        if (TextUtils.isEmpty(raw)) {
-            raw = DEFAULT_QUICK_REPLIES;
-        }
+        String raw = getPrefs(context).getString(KEY_QUICK_REPLIES_LIST, null);
         List<String> out = new ArrayList<>();
-        for (String part : raw.split("[|\n]+")) {
-            String trimmed = part.trim();
-            if (!TextUtils.isEmpty(trimmed)) {
-                out.add(trimmed);
+        if (!TextUtils.isEmpty(raw)) {
+            for (String part : raw.split("[|\n]+")) {
+                String trimmed = part.trim();
+                if (!TextUtils.isEmpty(trimmed)) {
+                    out.add(trimmed);
+                }
             }
         }
-        if (out.isEmpty()) {
-            out.addAll(Arrays.asList(DEFAULT_QUICK_REPLIES.split("\\|")));
+        if (out.isEmpty() || out.equals(LEGACY_QUICK_REPLIES)) {
+            out.clear();
+            out.addAll(Arrays.asList(
+                    context.getResources().getStringArray(R.array.zo_msg_quick_replies_default)));
         }
         return out;
     }
 
     public static void setQuickReplies(@NonNull Context context, @Nullable String raw) {
         SharedPreferences.Editor editor = getPrefs(context).edit();
-        if (TextUtils.isEmpty(raw) || TextUtils.isEmpty(raw.trim())) {
+        if (TextUtils.isEmpty(raw) || TextUtils.isEmpty(raw.trim())
+                || isLocalizedDefault(context, raw)) {
+            // Store nothing for the default list, so it keeps following the system language.
             editor.remove(KEY_QUICK_REPLIES_LIST);
         } else {
             editor.putString(KEY_QUICK_REPLIES_LIST, raw.trim());
         }
         editor.apply();
+    }
+
+    private static boolean isLocalizedDefault(@NonNull Context context, @NonNull String raw) {
+        List<String> parts = new ArrayList<>();
+        for (String part : raw.split("[|\n]+")) {
+            String trimmed = part.trim();
+            if (!TextUtils.isEmpty(trimmed)) {
+                parts.add(trimmed);
+            }
+        }
+        return parts.equals(Arrays.asList(
+                context.getResources().getStringArray(R.array.zo_msg_quick_replies_default)));
     }
 
     @NonNull
