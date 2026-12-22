@@ -75,6 +75,17 @@
             android:orientation="vertical"
             android:forceDarkAllowed="false">
 
+            <TextView
+                android:id="@+id/message_sender_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingBottom="3dp"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/message_title_layout"
                 android:orientation="vertical"
@@ -131,14 +142,18 @@
             <TextView
                 android:id="@+id/zo_bubble_otp_chip"
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
                 android:clickable="true"
+                android:drawablePadding="22dp"
                 android:focusable="true"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:textSize="12sp"
+                android:letterSpacing="0.04"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
@@ -150,13 +165,6 @@
                 android:gravity="center_vertical"
                 android:importantForAccessibility="noHideDescendants" >
 
-                <TextView
-                    android:id="@+id/message_sender_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginRight="4dp"
-                    style="@style/ConversationMessageStatus"
-                    android:visibility="gone" />
                 <TextView
                     android:id="@+id/message_status"
                     android:layout_width="wrap_content"

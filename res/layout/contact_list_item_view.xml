@@ -18,19 +18,16 @@
 <com.android.messaging.ui.contact.ContactListItemView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/ContactListItemViewStyle"
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
-    android:background="?android:attr/selectableItemBackground">
+>
 
     <TextView
         style="@style/ContactListAlphabetHeader"
         android:id="@+id/alphabet_header"
         android:layout_height="wrap_content"
-        android:layout_width="56dp"
+        android:layout_width="40dp"
         android:layout_gravity="center_vertical"
         android:visibility="gone" />
 

@@ -18,6 +18,7 @@ package com.android.messaging.ui.contact;
 
 import android.content.Context;
 import android.database.Cursor;
+import android.graphics.drawable.InsetDrawable;
 import android.net.Uri;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.util.AttributeSet;
@@ -35,6 +36,9 @@ import com.android.messaging.datamodel.data.ParticipantData;
 import com.android.messaging.ui.ContactIconView;
 import com.android.messaging.util.Assert;
 import com.android.messaging.util.AvatarUriUtil;
+
+import org.zeroone.support.appstyle.ZeroOnePalette;
+import org.zeroone.support.appstyle.ZeroOneUi;
 
 /**
  * The view for a single entry in a contact list.
@@ -71,6 +75,11 @@ public class ContactListItemView extends LinearLayout implements OnClickListener
         mContactIconView = findViewById(R.id.contact_icon);
         mContactCheckmarkView = findViewById(R.id.contact_checkmark);
         mWorkProfileIcon = findViewById(R.id.work_profile_icon);
+        final int side = ZeroOneUi.dp(getContext(), 12f);
+        final int gap = ZeroOneUi.dp(getContext(), 3.5f);
+        setBackground(new InsetDrawable(ZeroOneUi.pressable(getContext(),
+                ZeroOnePalette.surfaceLow(getContext()), 24f), side, gap, side, gap));
+        setPaddingRelative(side * 2 + gap, side + gap, side * 2, side + gap);
     }
 
     /**

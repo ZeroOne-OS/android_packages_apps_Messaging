@@ -21,38 +21,39 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <!-- The background displayed when the conversation is swiped sideways -->
-    <LinearLayout
+    <!-- What a sideways swipe does, seen behind the row -->
+    <FrameLayout
         android:id="@+id/crossSwipeBackground"
-        android:orientation="horizontal"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center_vertical|start"
-        android:baselineAligned="false"
-        android:background="@color/window_background"
-        android:visibility="gone"
-        android:padding="@dimen/conversation_list_item_view_padding">
-        <ImageView
-            android:id="@+id/crossSwipeArchiveIconLeft"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="3.5dp"
+        android:layout_marginBottom="3.5dp"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/zo_swipe_right"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical|left"
-            android:visibility="gone"
-            android:importantForAccessibility="no"
-            android:contentDescription="@null"/>
-        <FrameLayout
-            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1" />
-        <ImageView
-            android:id="@+id/crossSwipeArchiveIconRight"
+            android:layout_gravity="left"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:paddingLeft="22dp"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/zo_swipe_left"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical|right"
-            android:visibility="gone"
-            android:importantForAccessibility="no"
-            android:contentDescription="@null"/>
-    </LinearLayout>
+            android:layout_height="match_parent"
+            android:layout_gravity="right"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:paddingRight="22dp"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/swipeableContainer"
@@ -74,8 +75,8 @@
             android:duplicateParentState="true"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:paddingTop="13dp"
-            android:paddingBottom="13dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
             android:gravity="center_vertical"
             android:baselineAligned="false">
 
@@ -143,17 +144,13 @@
                             android:ellipsize="end"
                             android:layout_gravity="center_vertical"
                             android:paddingBottom="2dp" />
-                        <TextView
-                            android:id="@+id/zo_conv_badge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:paddingStart="7dp"
-                            android:paddingEnd="7dp"
-                            android:paddingTop="1dp"
-                            android:paddingBottom="1dp"
-                            android:textSize="10.5sp"
-                            android:textStyle="bold"
+                        <ImageView
+                            android:id="@+id/zo_conv_pin"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginStart="5dp"
+                            android:contentDescription="@string/zo_msg_pin_badge"
+                            android:src="@drawable/ic_zo_pin"
                             android:visibility="gone" />
                     </LinearLayout>
                     <ImageView
@@ -166,13 +163,6 @@
                             android:scaleType="center"
                             android:src="@drawable/ic_work_profile"
                             android:visibility="gone"/>
-                    <TextView
-                        android:id="@+id/conversation_timestamp"
-                        style="@style/ConversationListItemViewTextStyle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:textSize="11.5sp" />
                 </LinearLayout>
                 <TextView
                     android:id="@+id/conversation_subject"
@@ -191,20 +181,6 @@
                     android:paddingTop="1dp"
                     android:ellipsize="end" />
 
-                <!-- 1-Tap Copy OTP Pill directly on inbox card -->
-                <TextView
-                    android:id="@+id/zo_conv_otp_chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="28dp"
-                    android:layout_marginTop="6dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:paddingStart="11dp"
-                    android:paddingEnd="11dp"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- The attachment preview on the right side of the view -->
@@ -231,6 +207,43 @@
                     android:visibility="gone"
                     android:background="@android:color/transparent" />
             </FrameLayout>
+
+            <TextView
+                android:id="@+id/conversation_timestamp"
+                style="@style/ConversationListItemViewTextStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:singleLine="true"
+                android:textSize="13sp" />
+
+            <!-- Copies the code, or puts an archived chat back -->
+            <TextView
+                android:id="@+id/zo_conv_action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:clickable="true"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxWidth="150dp"
+                android:minHeight="44dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <View
+                android:id="@+id/zo_conv_unread"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@string/zo_msg_filter_unread"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </com.android.messaging.ui.conversationlist.ConversationListItemView>

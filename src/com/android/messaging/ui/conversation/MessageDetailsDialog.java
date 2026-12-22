@@ -48,13 +48,7 @@ public class MessageDetailsDialog {
     private MessageDetailsDialog() {
     }
 
-    public static void show(final Context context, final ConversationMessageData data,
-            final ConversationParticipantsData participants, final ParticipantData self) {
-        String messageDetails = getMessageDetails(context, data, participants, self);
-        showDialog(context, messageDetails);
-    }
-
-    private static String getMessageDetails(final Context context,
+    static String getMessageDetails(final Context context,
             final ConversationMessageData data,
             final ConversationParticipantsData participants, final ParticipantData self) {
         String messageDetails;
@@ -68,7 +62,7 @@ public class MessageDetailsDialog {
         return messageDetails;
     }
 
-    private static void showDialog(final Context context, String messageDetails) {
+    static void show(final Context context, String messageDetails) {
         if (!TextUtils.isEmpty(messageDetails)) {
             new AlertDialog.Builder(context, R.style.AlertDialogTheme)
                     .setTitle(R.string.message_details_title)

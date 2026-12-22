@@ -42,6 +42,7 @@ import com.android.messaging.datamodel.data.ConversationListItemData;
 import com.android.messaging.datamodel.data.ConversationListData.ConversationListDataListener;
 import com.android.messaging.ui.ListEmptyView;
 import com.android.messaging.datamodel.DataModel;
+import com.android.messaging.zeroone.ZeroOneFilteredCursorWrapper;
 
 /**
  * Allow user to pick conversation to which an incoming attachment will be shared.
@@ -137,8 +138,11 @@ public class ShareIntentFragment extends DialogFragment implements ConversationL
     public void onConversationListCursorUpdated(final ConversationListData data,
             final Cursor cursor) {
         mListBinding.ensureBound(data);
-        mAdapter.swapCursor(cursor);
-        updateEmptyListUi(cursor == null || cursor.getCount() == 0);
+        // Hidden chats are not offered
+        final Cursor visible = ZeroOneFilteredCursorWrapper.wrap(
+                requireContext(), cursor, ZeroOneFilteredCursorWrapper.FILTER_VISIBLE);
+        mAdapter.swapCursor(visible);
+        updateEmptyListUi(visible == null || visible.getCount() == 0);
     }
 
     /**

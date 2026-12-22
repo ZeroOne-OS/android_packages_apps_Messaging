@@ -754,6 +754,13 @@ public class BugleNotifications {
                 addDownloadMmsAction(notifBuilder, wearableExtender, notificationState);
                 addZeroOneCopyOtpAction(notifBuilder, notificationState);
                 addWearableVoiceReplyAction(notifBuilder, wearableExtender, notificationState);
+                if (singleConvId != null
+                        && notificationState instanceof MultiMessageNotificationState) {
+                    notifBuilder.addAction(new NotificationCompat.Action.Builder(0,
+                            context.getString(R.string.zo_msg_read),
+                            ZeroOneCopyOtpReceiver.createReadIntent(context, singleConvId))
+                            .build());
+                }
             }
         }
 
@@ -802,8 +809,7 @@ public class BugleNotifications {
                 .getPendingIntentForSendingMessageToConversation(context,
                         conversationId, selfId, requiresMms, requestCode);
 
-        final int replyLabelRes = requiresMms ? R.string.notification_reply_via_mms :
-            R.string.notification_reply_via_sms;
+        final int replyLabelRes = R.string.zo_msg_reply;
 
         final NotificationCompat.Action.Builder actionBuilder =
                 new NotificationCompat.Action.Builder(R.drawable.ic_wear_reply,

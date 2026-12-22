@@ -192,6 +192,16 @@ public class ConversationInputManager implements ConversationInput.ConversationI
         showHideInternal(mMediaInput, show, animate);
     }
 
+    /** Opens the media picker at the tab for the given MediaPicker.MEDIA_TYPE_*. */
+    public void showMediaPicker(final int mediaType) {
+        mMediaInput.mStartingMediaType = mediaType;
+        if (mMediaInput.isOpen()) {
+            mMediaInput.show(true /* animate */);
+        } else {
+            showHideInternal(mMediaInput, true /* show */, true /* animate */);
+        }
+    }
+
     /**
      * Show or hide the sim selector
      * @param show visibility
@@ -322,6 +332,7 @@ public class ConversationInputManager implements ConversationInput.ConversationI
         }
 
         private MediaPicker mMediaPicker;
+        private int mStartingMediaType = MediaPicker.MEDIA_TYPE_DEFAULT;
 
         @Override
         public boolean show(boolean animate) {
@@ -393,7 +404,8 @@ public class ConversationInputManager implements ConversationInput.ConversationI
                 });
             }
 
-            mMediaPicker.open(MediaPicker.MEDIA_TYPE_DEFAULT, animate);
+            mMediaPicker.open(mStartingMediaType, animate);
+            mStartingMediaType = MediaPicker.MEDIA_TYPE_DEFAULT;
 
             return isOpen();
         }

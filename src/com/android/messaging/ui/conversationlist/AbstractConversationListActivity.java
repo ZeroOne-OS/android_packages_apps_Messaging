@@ -34,6 +34,8 @@ import androidx.annotation.Nullable;
 
 import com.android.messaging.R;
 import com.android.messaging.datamodel.action.DeleteConversationAction;
+import com.android.messaging.datamodel.action.MarkAsReadAction;
+import com.android.messaging.datamodel.action.MarkAsUnreadAction;
 import com.android.messaging.datamodel.action.UpdateConversationArchiveStatusAction;
 import com.android.messaging.datamodel.action.UpdateDestinationBlockedAction;
 import com.android.messaging.datamodel.data.ConversationListData;
@@ -44,13 +46,12 @@ import com.android.messaging.ui.SnackBarInteraction;
 import com.android.messaging.ui.UIIntents;
 import com.android.messaging.ui.contact.AddContactsConfirmationDialog;
 import com.android.messaging.ui.conversationlist.ConversationListFragment.ConversationListFragmentHost;
-import com.android.messaging.ui.conversationlist.MultiSelectActionModeCallback.SelectedConversation;
+import com.android.messaging.ui.conversationlist.ConversationListFragment.SelectionActions;
 import com.android.messaging.util.ChangeDefaultSmsAppHelper;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.UiUtils;
+import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -58,9 +59,12 @@ import java.util.List;
  * select and common launching of intents.
  */
 public abstract class AbstractConversationListActivity extends BugleActionBarActivity
-    implements ConversationListFragmentHost, MultiSelectActionModeCallback.Listener {
+    implements ConversationListFragmentHost, SelectionActions {
 
     protected ConversationListFragment mConversationListFragment;
+
+    /** The chosen chats, or null when nothing is being chosen. */
+    private ConversationSelection mSelection;
 
     private ChangeDefaultSmsAppHelper mChangeDefaultSmsAppHelper;
 
@@ -77,36 +81,45 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
 
     @Override
     public void onBackPressed() {
-        // If action mode is active dismiss it
-        if (getActionMode() != null) {
-            dismissActionMode();
-            return;
+        if (mSelection != null) {
+            onSelectionClosed();
+        } else if (mConversationListFragment == null || !mConversationListFragment.onBack()) {
+            super.onBackPressed();
         }
-        super.onBackPressed();
     }
 
-    protected void startMultiSelectActionMode() {
-        startActionMode(new MultiSelectActionModeCallback(this));
-        mConversationListFragment.dismissFab();
+    @Nullable
+    @Override
+    public ConversationSelection getSelection() {
+        return mSelection;
     }
 
-    protected void exitMultiSelectState() {
-        mConversationListFragment.showFab();
-        dismissActionMode();
-        mConversationListFragment.updateUi();
-    }
-
-    protected boolean isInConversationListSelectMode() {
-        return getActionModeCallback() instanceof MultiSelectActionModeCallback;
+    @Override
+    public SelectionActions getSelectionActions() {
+        return this;
     }
 
     @Override
     public boolean isSelectionMode() {
-        return isInConversationListSelectMode();
+        return mSelection != null;
     }
 
     @Override
-    public void onActionBarDelete(final Collection<SelectedConversation> conversations) {
+    public void onSelectionClosed() {
+        mSelection = null;
+        mConversationListFragment.updateUi();
+    }
+
+    @Override
+    public void onSelectionChanged() {
+        if (mSelection != null && mSelection.size() == 0) {
+            mSelection = null;
+        }
+        mConversationListFragment.updateUi();
+    }
+
+    @Override
+    public void onDeleteSelected() {
         if (!PhoneUtils.getDefault().isDefaultSmsApp()) {
             // TODO: figure out a good way to combine this with the implementation in
             // ConversationFragment doing similar things
@@ -121,80 +134,125 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
                     },
                         getString(R.string.requires_default_sms_change_button)),
                     null /* interactions */,
-                    null /* placement */);
+                    placement());
             return;
         }
 
+        final List<ConversationSelection.Chat> chats = mSelection.chats();
         new AlertDialog.Builder(this, R.style.AlertDialogTheme)
                 .setTitle(getResources().getQuantityString(
                         R.plurals.delete_conversations_confirmation_dialog_title,
-                        conversations.size()))
+                        chats.size()))
                 .setPositiveButton(R.string.delete_conversation_confirmation_button,
                         (dialog, button) -> {
-                            for (final SelectedConversation conversation : conversations) {
+                            for (final ConversationSelection.Chat chat : chats) {
                                 DeleteConversationAction.deleteConversation(
-                                        conversation.conversationId,
-                                        conversation.timestamp);
+                                        chat.conversationId, chat.timestamp);
                             }
-                            exitMultiSelectState();
+                            onSelectionClosed();
                         })
                 .setNegativeButton(R.string.delete_conversation_decline_button, null)
                 .show();
     }
 
     @Override
-    public void onActionBarArchive(final Iterable<SelectedConversation> conversations,
-            final boolean isToArchive) {
-        final ArrayList<String> conversationIds = new ArrayList<>();
-        for (final SelectedConversation conversation : conversations) {
-            final String conversationId = conversation.conversationId;
-            conversationIds.add(conversationId);
-            if (isToArchive) {
-                UpdateConversationArchiveStatusAction.archiveConversation(conversationId);
+    public void onArchiveSelected(final boolean archive) {
+        final List<ConversationSelection.Chat> chats = mSelection.chats();
+        setArchived(chats, archive);
+        onSelectionClosed();
+        showUndo(getString(archive
+                        ? R.string.archived_toast_message : R.string.unarchived_toast_message,
+                chats.size()), () -> setArchived(chats, !archive));
+    }
+
+    private static void setArchived(final List<ConversationSelection.Chat> chats,
+            final boolean archive) {
+        for (final ConversationSelection.Chat chat : chats) {
+            if (archive) {
+                UpdateConversationArchiveStatusAction.archiveConversation(chat.conversationId);
             } else {
-                UpdateConversationArchiveStatusAction.unarchiveConversation(conversationId);
+                UpdateConversationArchiveStatusAction.unarchiveConversation(chat.conversationId);
             }
         }
-
-        final Runnable undoRunnable = () -> {
-            for (final String conversationId : conversationIds) {
-                if (isToArchive) {
-                    UpdateConversationArchiveStatusAction.unarchiveConversation(conversationId);
-                } else {
-                    UpdateConversationArchiveStatusAction.archiveConversation(conversationId);
-                }
-            }
-        };
-
-        final int textId =
-                isToArchive ? R.string.archived_toast_message : R.string.unarchived_toast_message;
-        final String message = getResources().getString(textId, conversationIds.size());
-        UiUtils.showSnackBar(this, findViewById(android.R.id.list), message, undoRunnable,
-                SnackBar.Action.SNACK_BAR_UNDO,
-                mConversationListFragment.getSnackBarInteractions());
-        exitMultiSelectState();
     }
 
     @Override
-    public void onActionBarAddContact(final SelectedConversation conversation) {
-        final Uri avatarUri;
-        if (conversation.icon != null) {
-            avatarUri = Uri.parse(conversation.icon);
-        } else {
-            avatarUri = null;
+    public void onMarkSelectedRead(final boolean read) {
+        for (final ConversationSelection.Chat chat : mSelection.chats()) {
+            if (read) {
+                MarkAsReadAction.markAsRead(chat.conversationId);
+            } else {
+                MarkAsUnreadAction.markAsUnread(chat.conversationId);
+            }
         }
-        final AddContactsConfirmationDialog dialog = new AddContactsConfirmationDialog(
-                this, avatarUri, conversation.otherParticipantNormalizedDestination);
-        dialog.show();
-        exitMultiSelectState();
+        onSelectionClosed();
     }
 
     @Override
-    public void onActionBarBlock(final SelectedConversation conversation) {
+    public void onPinSelected() {
+        final List<ConversationSelection.Chat> chats = mSelection.chats();
+        boolean pin = false;
+        for (final ConversationSelection.Chat chat : chats) {
+            pin |= !ZeroOneMessagingPrefs.isConversationPinned(this, chat.conversationId);
+        }
+        for (final ConversationSelection.Chat chat : chats) {
+            if (ZeroOneMessagingPrefs.isConversationPinned(this, chat.conversationId) != pin) {
+                ZeroOneMessagingPrefs.toggleConversationPinned(this, chat.conversationId);
+            }
+        }
+        mSelection = null;
+        mConversationListFragment.onPlacesChanged();
+    }
+
+    @Override
+    public void onMoveSelectedToVault(final boolean hide) {
+        final List<ConversationSelection.Chat> chats = mSelection.chats();
+        setHidden(chats, hide);
+        mSelection = null;
+        mConversationListFragment.onPlacesChanged();
+        showUndo(getString(hide
+                ? R.string.zo_msg_moved_to_vault : R.string.zo_msg_removed_from_vault), () -> {
+            setHidden(chats, !hide);
+            mConversationListFragment.onPlacesChanged();
+        });
+    }
+
+    private void setHidden(final List<ConversationSelection.Chat> chats, final boolean hide) {
+        for (final ConversationSelection.Chat chat : chats) {
+            if (ZeroOneMessagingPrefs.isConversationLocked(this, chat.conversationId) != hide) {
+                ZeroOneMessagingPrefs.toggleConversationLocked(this, chat.conversationId);
+            }
+        }
+    }
+
+    private void showUndo(final String message, final Runnable undo) {
+        UiUtils.showSnackBarWithCustomAction(this, getWindow().getDecorView().getRootView(),
+                message, SnackBar.Action.createUndoAction(undo), null /* interactions */,
+                placement());
+    }
+
+    @Nullable
+    private SnackBar.Placement placement() {
+        final View anchor = mConversationListFragment.getSnackBarAnchor();
+        return anchor == null ? null : SnackBar.Placement.above(anchor);
+    }
+
+    @Override
+    public void onAddSelectedContact() {
+        final ConversationSelection.Chat chat = mSelection.single();
+        if (chat == null) return;
+        final Uri avatarUri = chat.icon == null ? null : Uri.parse(chat.icon);
+        new AddContactsConfirmationDialog(this, avatarUri, chat.number).show();
+        onSelectionClosed();
+    }
+
+    @Override
+    public void onBlockSelected() {
+        final ConversationSelection.Chat chat = mSelection.single();
+        if (chat == null) return;
         final Resources res = getResources();
         new AlertDialog.Builder(this, R.style.AlertDialogTheme)
-                .setTitle(res.getString(R.string.block_confirmation_title,
-                        conversation.otherParticipantNormalizedDestination))
+                .setTitle(res.getString(R.string.block_confirmation_title, chat.number))
                 .setMessage(res.getString(R.string.block_confirmation_message))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (arg0, arg1) -> {
@@ -209,17 +267,13 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
                                             interactions);
                     final Runnable undoRunnable = () ->
                             UpdateDestinationBlockedAction.updateDestinationBlocked(
-                                    conversation.otherParticipantNormalizedDestination, false,
-                                    conversation.conversationId,
-                                    undoListener);
+                                    chat.number, false, chat.conversationId, undoListener);
                     final UpdateDestinationBlockedAction.UpdateDestinationBlockedActionListener
                           listener = new UpdateDestinationBlockedActionSnackBar(
                                   context, listView, undoRunnable, interactions);
                     UpdateDestinationBlockedAction.updateDestinationBlocked(
-                            conversation.otherParticipantNormalizedDestination, true,
-                            conversation.conversationId,
-                            listener);
-                    exitMultiSelectState();
+                            chat.number, true, chat.conversationId, listener);
+                    onSelectionClosed();
                 })
                 .create()
                 .show();
@@ -230,15 +284,13 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
                                     final ConversationListItemData conversationListItemData,
                                     final boolean isLongClick,
                                     final ConversationListItemView conversationView) {
-        if (isLongClick && !isInConversationListSelectMode()) {
-            startMultiSelectActionMode();
+        if (isLongClick && mSelection == null) {
+            mSelection = new ConversationSelection();
         }
 
-        if (isInConversationListSelectMode()) {
-            final MultiSelectActionModeCallback multiSelectActionMode =
-                    (MultiSelectActionModeCallback) getActionModeCallback();
-            multiSelectActionMode.toggleSelect(listData, conversationListItemData);
-            mConversationListFragment.updateUi();
+        if (mSelection != null) {
+            mSelection.toggle(conversationListItemData);
+            onSelectionChanged();
         } else {
             final String conversationId = conversationListItemData.getConversationId();
             Bundle sceneTransitionAnimationOptions = null;
@@ -259,9 +311,7 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
 
     @Override
     public boolean isConversationSelected(final String conversationId) {
-        return isInConversationListSelectMode() &&
-                ((MultiSelectActionModeCallback) getActionModeCallback()).isSelected(
-                        conversationId);
+        return mSelection != null && mSelection.contains(conversationId);
     }
 
     private static class UpdateDestinationBlockedActionSnackBar

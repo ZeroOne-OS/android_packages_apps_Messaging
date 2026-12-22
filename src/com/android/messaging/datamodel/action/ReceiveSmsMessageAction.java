@@ -40,7 +40,7 @@ import com.android.messaging.sms.MmsSmsUtils;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.OsUtil;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
-import com.android.messaging.zeroone.ZeroOneOtpDetector;
+import com.android.messaging.zeroone.ZeroOneSpam;
 
 /**
  * Action used to "receive" an incoming message
@@ -94,7 +94,9 @@ public class ReceiveSmsMessageAction extends Action implements Parcelable {
         final String incomingText = messageValues.getAsString(Sms.BODY);
         final boolean spamSilenced = !blocked
                 && ZeroOneMessagingPrefs.isAutoArchiveSpamEnabled(context)
-                && ZeroOneOtpDetector.isSuspectedSpam(context, address, incomingText);
+                && new ZeroOneSpam(context).hasBlockedWord(
+                        rawSender.getNormalizedDestination(), incomingText)
+                && !ZeroOneSpam.isInContacts(context, address);
         final boolean autoArchive = blocked || spamSilenced;
         final String conversationId = BugleDatabaseOperations.
                 getOrCreateConversationFromRecipient(db, threadId, autoArchive, rawSender);

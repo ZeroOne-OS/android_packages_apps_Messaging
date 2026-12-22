@@ -76,7 +76,10 @@ import com.android.messaging.util.YouTubeUtil;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 import com.android.messaging.zeroone.ZeroOneOtpDetector;
+import com.android.messaging.zeroone.ZeroOneSpam;
 import com.google.common.base.Predicate;
+
+import org.zeroone.support.appstyle.ZeroOneUi;
 
 import java.util.Comparator;
 import java.util.List;
@@ -91,6 +94,10 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
                 Rect imageBounds, boolean longPress);
         SubscriptionListEntry getSubscriptionEntryForSelfParticipant(String selfParticipantId,
                 boolean excludeDefault);
+        /** Whether web addresses in this chat may not be opened, because it looks like spam. */
+        default boolean areLinksOff() {
+            return false;
+        }
     }
 
     private final ConversationMessageData mData;
@@ -406,13 +413,11 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
                 mData.getMmsSubject());
         final boolean subjectVisible = !TextUtils.isEmpty(subjectText);
 
-        final boolean senderNameVisible = !mOneOnOne && !mData.getCanClusterWithNextMessage()
-                && mData.getIsIncoming();
+        final boolean senderNameVisible = !mOneOnOne && mData.getIsIncoming()
+                && !mData.getCanClusterWithPreviousMessage();
+        mSenderNameTextView.setVisibility(senderNameVisible ? View.VISIBLE : View.GONE);
         if (senderNameVisible) {
             mSenderNameTextView.setText(mData.getSenderDisplayName());
-            mSenderNameTextView.setVisibility(View.VISIBLE);
-        } else {
-            mSenderNameTextView.setVisibility(View.GONE);
         }
 
         if (statusResId >= 0) {
@@ -455,12 +460,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             mSimNameView.setVisibility(GONE);
         }
 
-        final boolean metadataVisible = senderNameVisible || statusVisible
+        final boolean metadataVisible = statusVisible
                 || deliveredBadgeVisible || simNameVisible;
         mMessageMetadataView.setVisibility(metadataVisible ? View.VISIBLE : View.GONE);
 
         final boolean messageTextAndOrInfoVisible = titleVisible || subjectVisible
-                || mData.hasText() || metadataVisible;
+                || mData.hasText() || senderNameVisible || metadataVisible;
         mMessageTextAndInfoView.setVisibility(
                 messageTextAndOrInfoVisible ? View.VISIBLE : View.GONE);
 
@@ -649,7 +654,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             mMessageTextView.setText(text);
             // Linkify phone numbers, web urls, emails, and map addresses to allow users to
             // click on them and take the default intent.
-            mMessageTextHasLinks = LinkifyHelper.addLinks(mMessageTextView);
+            if (mData.getIsIncoming() && mHost != null && mHost.areLinksOff()) {
+                mMessageTextHasLinks = false;
+                mMessageTextView.setText(ZeroOneSpam.strikeLinks(text));
+            } else {
+                mMessageTextHasLinks = LinkifyHelper.addLinks(mMessageTextView);
+            }
             mMessageTextView.setVisibility(View.VISIBLE);
         } else {
             mMessageTextView.setVisibility(View.GONE);
@@ -669,19 +679,18 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
                         : null;
         if (action != null) {
             final ZeroOneOtpDetector.SmartAction smartAction = action;
-            int labelRes;
-            if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP) {
-                labelRes = R.string.zo_msg_copy_otp_chip;
-            } else if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_TRACKING) {
-                labelRes = R.string.zo_msg_copy_tracking_chip;
-            } else {
-                labelRes = R.string.zo_msg_copy_booking_chip;
-            }
-            mZeroOneBubbleOtpChip.setText(ctx.getString(labelRes, smartAction.code));
-            mZeroOneBubbleOtpChip.setTextColor(
-                    ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
-            mZeroOneBubbleOtpChip.setBackground(
-                    ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
+            final int color = ZeroOneMessagingStyleEngine.getOnPrimary(ctx);
+            final Drawable icon = ctx.getDrawable(R.drawable.ic_zo_copy).mutate();
+            final int size = ZeroOneMessagingStyleEngine.dpInt(ctx, 20f);
+            icon.setBounds(0, 0, size, size);
+            icon.setTint(color);
+            mZeroOneBubbleOtpChip.setText(smartAction.code);
+            mZeroOneBubbleOtpChip.setContentDescription(
+                    ctx.getString(R.string.zo_msg_copy_otp_action, smartAction.code));
+            mZeroOneBubbleOtpChip.setCompoundDrawablesRelative(null, null, icon, null);
+            mZeroOneBubbleOtpChip.setTextColor(color);
+            mZeroOneBubbleOtpChip.setBackground(ZeroOneUi.pressable(
+                    ctx, ZeroOneMessagingStyleEngine.getPrimary(ctx), 18f));
             mZeroOneBubbleOtpChip.setOnClickListener(v -> {
                 ZeroOneMessagingStyleEngine.animateBounce(v);
                 ZeroOneOtpDetector.copySmartCodeToClipboard(ctx, smartAction);
@@ -739,7 +748,6 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
                 textBottomPadding = textBottomPaddingDefault;
                 textLeftPadding = messageTextLeftRightPadding;
                 textRightPadding = messageTextLeftRightPadding;
-                mMessageTextView.setTextIsSelectable(isSelected());
             } else {
                 // Attachment(s) only
                 contentLeftPadding = incoming ? arrowWidth : 0;
@@ -765,7 +773,6 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             textTopMargin = 0;
             textTopPadding = textTopPaddingDefault;
             textBottomPadding = textBottomPaddingDefault;
-            mMessageTextView.setTextIsSelectable(isSelected());
             textLeftPadding = messageTextLeftRightPadding;
             textRightPadding = messageTextLeftRightPadding;
         }
@@ -1028,7 +1035,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         mMmsInfoTextView.setTextColor(secondaryColor);
         mStatusTextView.setTextColor(timestampColor);
         mSubjectLabel.setTextColor(secondaryColor);
-        mSenderNameTextView.setTextColor(timestampColor);
+        mSenderNameTextView.setTextColor(ZeroOneMessagingStyleEngine.getPrimary(ctx));
     }
 
     /**

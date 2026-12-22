@@ -17,7 +17,9 @@
 
 package com.android.messaging.ui.conversation;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -26,11 +28,11 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Point;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -38,12 +40,13 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcelable;
+import android.provider.ContactsContract;
 import android.provider.MediaStore;
 import android.support.v7.mms.pdu.ContentType;
 import android.telephony.PhoneNumberUtils;
 import android.text.TextUtils;
-import android.view.ActionMode;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -52,9 +55,12 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -75,6 +81,8 @@ import com.android.messaging.R;
 import com.android.messaging.datamodel.DataModel;
 import com.android.messaging.datamodel.MessagingContentProvider;
 import com.android.messaging.datamodel.action.InsertNewMessageAction;
+import com.android.messaging.datamodel.action.ResendMessageAction;
+import com.android.messaging.datamodel.action.UpdateDestinationBlockedAction;
 import com.android.messaging.datamodel.binding.Binding;
 import com.android.messaging.datamodel.binding.BindingBase;
 import com.android.messaging.datamodel.binding.ImmutableBindingRef;
@@ -87,9 +95,11 @@ import com.android.messaging.datamodel.data.DraftMessageData.DraftMessageDataLis
 import com.android.messaging.datamodel.data.MessageData;
 import com.android.messaging.datamodel.data.MessagePartData;
 import com.android.messaging.datamodel.data.ParticipantData;
+import com.android.messaging.datamodel.data.PendingAttachmentData;
 import com.android.messaging.datamodel.data.SubscriptionListData.SubscriptionListEntry;
 import com.android.messaging.ui.AttachmentPreview;
 import com.android.messaging.ui.BugleActionBarActivity;
+import com.android.messaging.ui.ContactIconView;
 import com.android.messaging.ui.ConversationDrawables;
 import com.android.messaging.ui.SnackBar;
 import com.android.messaging.ui.UIIntents;
@@ -103,6 +113,7 @@ import com.android.messaging.ui.mediapicker.MediaPicker;
 import com.android.messaging.util.AccessibilityUtil;
 import com.android.messaging.util.Assert;
 import com.android.messaging.util.AvatarUriUtil;
+import com.android.messaging.util.BugleGservicesKeys;
 import com.android.messaging.util.ChangeDefaultSmsAppHelper;
 import com.android.messaging.util.ImeUtil;
 import com.android.messaging.util.LogUtil;
@@ -110,14 +121,25 @@ import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.TextUtil;
 import com.android.messaging.util.UiUtils;
 import com.android.messaging.util.UriUtil;
+import com.android.messaging.zeroone.ZeroOneChatSheets;
+import com.android.messaging.zeroone.ZeroOneChatSheets.Action;
 import com.android.messaging.zeroone.ZeroOneDirectChatHelper;
+import com.android.messaging.zeroone.ZeroOneMessageFinder;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs.StarredMessage;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+import com.android.messaging.zeroone.ZeroOneOtpDetector;
+import com.android.messaging.zeroone.ZeroOnePlace;
+import com.android.messaging.zeroone.ZeroOneSpam;
+
+import org.zeroone.support.appstyle.ZeroOnePalette;
+import org.zeroone.support.appstyle.ZeroOneSheet;
+import org.zeroone.support.appstyle.ZeroOneUi;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -134,9 +156,6 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         boolean shouldResumeComposeMessage();
         void onFinishCurrentConversation();
         void invalidateActionBar();
-        ActionMode startActionMode(ActionMode.Callback callback);
-        void dismissActionMode();
-        ActionMode getActionMode();
         boolean isActiveAndFocused();
     }
 
@@ -173,6 +192,12 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
 
     // ConversationMessageView that is currently selected
     private ConversationMessageView mSelectedMessage;
+
+    // What can be done with the selected message
+    private ZeroOneSheet mSheet;
+
+    // Why the chat looks like spam, or null
+    private CharSequence mSpamReason;
 
     // Attachment data for the attachment within the selected message that was long pressed
     private MessagePartData mSelectedAttachment;
@@ -273,162 +298,138 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             }
     };
 
-    private final ActionMode.Callback mMessageActionModeCallback = new ActionMode.Callback() {
-        @Override
-        public boolean onCreateActionMode(final ActionMode actionMode, final Menu menu) {
-            if (mSelectedMessage == null) {
-                return false;
-            }
-            final ConversationMessageData data = mSelectedMessage.getData();
-            final MenuInflater menuInflater = getActivity().getMenuInflater();
-            menuInflater.inflate(R.menu.conversation_fragment_select_menu, menu);
-            menu.findItem(R.id.action_download).setVisible(data.getShowDownloadMessage());
-            menu.findItem(R.id.action_send).setVisible(data.getShowResendMessage());
-
-            // ShareActionProvider does not work with ActionMode. So we use a normal menu item.
-            menu.findItem(R.id.share_message_menu).setVisible(data.getCanForwardMessage());
-            menu.findItem(R.id.save_attachment).setVisible(mSelectedAttachment != null);
-            menu.findItem(R.id.forward_message_menu).setVisible(data.getCanForwardMessage());
-
-            // TODO: We may want to support copying attachments in the future, but it's
-            // unclear which attachment to pick when we make this context menu at the message level
-            // instead of the part level
-            menu.findItem(R.id.copy_text).setVisible(data.getCanCopyMessageToClipboard());
-            MenuItem starItem = menu.findItem(R.id.action_zo_star_message);
-            if (starItem != null) {
-                boolean canStar = data.hasText();
-                starItem.setVisible(canStar);
-                if (canStar && getContext() != null) {
-                    boolean alreadyStarred =
-                            ZeroOneMessagingPrefs.isMessageStarred(getContext(), data.getMessageId());
-                    starItem.setTitle(alreadyStarred ? R.string.zo_msg_unstar : R.string.zo_msg_star);
-                }
-            }
-
-            return true;
+    /** Shows what can be done with the message that was held. */
+    private void showMessageActions(final ConversationMessageView messageView) {
+        final Activity activity = getActivity();
+        if (activity == null) {
+            return;
         }
-
-        @Override
-        public boolean onPrepareActionMode(final ActionMode actionMode, final Menu menu) {
-            return true;
+        final ConversationMessageData data = messageView.getData();
+        final String messageId = data.getMessageId();
+        // The view can be used for another message while the actions are open
+        final boolean hasText = data.hasText();
+        final String text = data.getText();
+        final List<Action> actions = new ArrayList<>();
+        if (data.getShowResendMessage()) {
+            actions.add(new Action(R.drawable.ic_zo_refresh, R.string.zo_msg_try_again,
+                    () -> retrySend(messageId)));
         }
-
-        @Override
-        public boolean onActionItemClicked(final ActionMode actionMode, final MenuItem menuItem) {
-            final ConversationMessageData data = mSelectedMessage.getData();
-            final String messageId = data.getMessageId();
-            int itemId = menuItem.getItemId();
-            if (itemId == R.id.save_attachment) {
-                final SaveAttachmentTask saveAttachmentTask = new SaveAttachmentTask(
-                        getActivity());
-                for (final MessagePartData part : data.getAttachments()) {
-                    saveAttachmentTask.addAttachmentToSave(part.getContentUri(),
-                            part.getContentType());
-                }
-                if (saveAttachmentTask.getAttachmentCount() > 0) {
-                    saveAttachmentTask.execute();
-                    mHost.dismissActionMode();
-                }
-                return true;
-            } else if (itemId == R.id.action_delete_message) {
-                if (mSelectedMessage != null) {
-                    deleteMessage(messageId);
-                }
-                return true;
-            } else if (itemId == R.id.action_download) {
-                if (mSelectedMessage != null) {
-                    retryDownload(messageId);
-                    mHost.dismissActionMode();
-                }
-                return true;
-            } else if (itemId == R.id.action_send) {
-                if (mSelectedMessage != null) {
-                    retrySend(messageId);
-                    mHost.dismissActionMode();
-                }
-                return true;
-            } else if (itemId == R.id.copy_text) {
-                Assert.isTrue(data.hasText());
-                final ClipboardManager clipboard = (ClipboardManager) getActivity()
+        if (data.getShowDownloadMessage()) {
+            actions.add(new Action(R.drawable.ic_zo_download, R.string.action_download,
+                    () -> retryDownload(messageId)));
+        }
+        if (data.getCanCopyMessageToClipboard() && hasText) {
+            actions.add(new Action(R.drawable.ic_zo_copy, R.string.zo_msg_copy, () -> {
+                final ClipboardManager clipboard = (ClipboardManager) activity
                         .getSystemService(Context.CLIPBOARD_SERVICE);
-                clipboard.setPrimaryClip(
-                        ClipData.newPlainText(null /* label */, data.getText()));
-                mHost.dismissActionMode();
-                return true;
-            } else if (itemId == R.id.action_zo_star_message) {
-                if (getContext() != null && data.hasText()) {
-                    String sender = !TextUtils.isEmpty(data.getSenderDisplayName())
-                            ? data.getSenderDisplayName()
-                            : mBinding.getData().getConversationName();
-                    StarredMessage sm = new StarredMessage(
-                            data.getMessageId(),
-                            mConversationId,
-                            sender != null ? sender : "",
-                            data.getText(),
-                            data.getReceivedTimeStamp());
-                    boolean nowStarred =
-                            ZeroOneMessagingPrefs.toggleStarredMessage(getContext(), sm);
-                    android.widget.Toast.makeText(
-                            getContext(),
-                            nowStarred ? R.string.zo_msg_starred_added : R.string.zo_msg_starred_removed,
-                            android.widget.Toast.LENGTH_SHORT).show();
-                }
-                mHost.dismissActionMode();
-                return true;
-            } else if (itemId == R.id.details_menu) {
-                MessageDetailsDialog.show(
-                        getActivity(), data, mBinding.getData().getParticipants(),
-                        mBinding.getData().getSelfParticipantById(data.getSelfParticipantId()));
-                mHost.dismissActionMode();
-                return true;
-            } else if (itemId == R.id.share_message_menu) {
-                shareMessage(data);
-                mHost.dismissActionMode();
-                return true;
-            } else if (itemId == R.id.forward_message_menu) {
-                // TODO: Currently we are forwarding one part at a time, instead of
-                // the entire message. Change this to forwarding the entire message when we
-                // use message-based cursor in conversation.
-                final MessageData message = mBinding.getData().createForwardedMessage(data);
-                UIIntents.get().launchForwardMessageActivity(getActivity(), message);
-                mHost.dismissActionMode();
-                return true;
+                clipboard.setPrimaryClip(ClipData.newPlainText(null /* label */, text));
+            }));
+        }
+        if (hasText) {
+            final StarredMessage starred = new StarredMessage(messageId, mConversationId,
+                    !TextUtils.isEmpty(data.getSenderDisplayName()) ? data.getSenderDisplayName()
+                            : mBinding.getData().getConversationName() != null
+                                    ? mBinding.getData().getConversationName() : "",
+                    text, data.getReceivedTimeStamp());
+            actions.add(new Action(R.drawable.ic_zo_star,
+                    ZeroOneMessagingPrefs.isMessageStarred(activity, messageId)
+                            ? R.string.zo_msg_unstar : R.string.zo_msg_star,
+                    () -> UiUtils.showToastAtBottom(
+                            ZeroOneMessagingPrefs.toggleStarredMessage(activity, starred)
+                                    ? R.string.zo_msg_starred_added
+                                    : R.string.zo_msg_starred_removed)));
+        }
+        if (data.getCanForwardMessage()) {
+            // TODO: Currently we are forwarding one part at a time, instead of
+            // the entire message. Change this to forwarding the entire message when we
+            // use message-based cursor in conversation.
+            final MessageData forwarded = mBinding.getData().createForwardedMessage(data);
+            actions.add(new Action(R.drawable.ic_zo_forward, R.string.zo_msg_forward,
+                    () -> UIIntents.get().launchForwardMessageActivity(activity, forwarded)));
+            final Intent share = shareIntent(data);
+            actions.add(new Action(R.drawable.ic_zo_share, R.string.action_share,
+                    () -> startActivity(Intent.createChooser(
+                            share, getResources().getText(R.string.action_share)))));
+        }
+        if (hasText) {
+            actions.add(new Action(R.drawable.ic_zo_select_text, R.string.zo_msg_select,
+                    () -> ZeroOneChatSheets.text(activity, text)));
+        }
+        if (mSelectedAttachment != null) {
+            final SaveAttachmentTask save = new SaveAttachmentTask(activity);
+            for (final MessagePartData part : data.getAttachments()) {
+                save.addAttachmentToSave(part.getContentUri(), part.getContentType());
             }
-            return false;
+            if (save.getAttachmentCount() > 0) {
+                actions.add(new Action(R.drawable.ic_zo_save, R.string.zo_msg_save,
+                        save::execute));
+            }
+        }
+        final String details = MessageDetailsDialog.getMessageDetails(activity, data,
+                mBinding.getData().getParticipants(),
+                mBinding.getData().getSelfParticipantById(data.getSelfParticipantId()));
+        actions.add(new Action(R.drawable.ic_zo_info, R.string.zo_msg_details,
+                () -> MessageDetailsDialog.show(activity, details)));
+        actions.add(new Action(R.drawable.ic_zo_delete, R.string.action_delete, true,
+                () -> deleteMessage(messageId)));
+
+        ImeUtil.get().hideImeKeyboard(activity, mComposeMessageView);
+        mSheet = ZeroOneChatSheets.actions(activity, actions, () -> selectMessage(null));
+        keepInSight(messageView);
+    }
+
+    /** Moves the messages up while the actions are open, when they would cover the message. */
+    private void keepInSight(final View messageView) {
+        final ZeroOneSheet sheet = mSheet;
+        final View panel = sheet.getChildAt(0);
+        panel.post(() -> {
+            if (!sheet.isOpen() || !messageView.isAttachedToWindow()) {
+                return;
+            }
+            final int[] at = new int[2];
+            messageView.getLocationInWindow(at);
+            final int covered = at[1] + messageView.getHeight() - panel.getTop()
+                    + getResources().getDimensionPixelSize(R.dimen.message_padding_default);
+            // A long message keeps its beginning in sight
+            final int room = Math.max(0, at[1] - getActionBarBottom());
+            final int up = Math.min(covered, room);
+            if (up > 0) {
+                getView().animate().translationY(-up).setDuration(220);
+            }
+        });
+    }
+
+    private int getActionBarBottom() {
+        final int[] at = new int[2];
+        getView().getLocationInWindow(at);
+        return at[1] + mRecyclerView.getPaddingTop();
+    }
+
+    private Intent shareIntent(final ConversationMessageData data) {
+        // Figure out what to share.
+        MessagePartData attachmentToShare = mSelectedAttachment;
+        // If the user long-pressed on the background, we will share the text (if any)
+        // or the first attachment.
+        if (mSelectedAttachment == null
+                && TextUtil.isAllWhitespace(data.getText())) {
+            final List<MessagePartData> attachments = data.getAttachments();
+            if (attachments.size() > 0) {
+                attachmentToShare = attachments.get(0);
+            }
         }
 
-        private void shareMessage(final ConversationMessageData data) {
-            // Figure out what to share.
-            MessagePartData attachmentToShare = mSelectedAttachment;
-            // If the user long-pressed on the background, we will share the text (if any)
-            // or the first attachment.
-            if (mSelectedAttachment == null
-                    && TextUtil.isAllWhitespace(data.getText())) {
-                final List<MessagePartData> attachments = data.getAttachments();
-                if (attachments.size() > 0) {
-                    attachmentToShare = attachments.get(0);
-                }
-            }
-
-            final Intent shareIntent = new Intent();
-            shareIntent.setAction(Intent.ACTION_SEND);
-            if (attachmentToShare == null) {
-                shareIntent.putExtra(Intent.EXTRA_TEXT, data.getText());
-                shareIntent.setType("text/plain");
-            } else {
-                shareIntent.putExtra(
-                        Intent.EXTRA_STREAM, attachmentToShare.getContentUri());
-                shareIntent.setType(attachmentToShare.getContentType());
-            }
-            final CharSequence title = getResources().getText(R.string.action_share);
-            startActivity(Intent.createChooser(shareIntent, title));
+        final Intent shareIntent = new Intent();
+        shareIntent.setAction(Intent.ACTION_SEND);
+        if (attachmentToShare == null) {
+            shareIntent.putExtra(Intent.EXTRA_TEXT, data.getText());
+            shareIntent.setType("text/plain");
+        } else {
+            shareIntent.putExtra(
+                    Intent.EXTRA_STREAM, attachmentToShare.getContentUri());
+            shareIntent.setType(attachmentToShare.getContentType());
         }
-
-        @Override
-        public void onDestroyActionMode(final ActionMode actionMode) {
-            selectMessage(null);
-        }
-    };
+        return shareIntent;
+    }
 
     private final ActivityResultLauncher<Intent> mLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -735,13 +736,20 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         mSelectedMessage = messageView;
         if (mSelectedMessage == null) {
             mAdapter.setSelectedMessage(null);
-            mHost.dismissActionMode();
             mSelectedAttachment = null;
+            if (mSheet != null) {
+                final ZeroOneSheet sheet = mSheet;
+                mSheet = null;
+                sheet.close();
+            }
+            if (getView() != null) {
+                getView().animate().translationY(0f).setDuration(200);
+            }
             return;
         }
         mSelectedAttachment = attachment;
         mAdapter.setSelectedMessage(messageView.getData().getMessageId());
-        mHost.startActionMode(mMessageActionModeCallback);
+        showMessageActions(messageView);
     }
 
     @Override
@@ -778,6 +786,11 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
 
         setConversationFocus();
 
+        if (ZeroOneMessagingPrefs.isConversationLocked(requireContext(), mConversationId)) {
+            // Hidden chats stay out of screenshots and of the list of recent apps
+            requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+
         // On resume, invalidate all message views to show the updated timestamp.
         mAdapter.notifyDataSetChanged();
 
@@ -795,10 +808,6 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
     @Override
     public void onCreateOptionsMenu(@NonNull final Menu menu,
                                     @NonNull final MenuInflater inflater) {
-        if (mHost.getActionMode() != null) {
-            return;
-        }
-
         inflater.inflate(R.menu.conversation_menu, menu);
 
         final ConversationData data = mBinding.getData();
@@ -820,7 +829,13 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         // Conditionally enable the phone call button.
         final boolean supportCallAction = (PhoneUtils.getDefault().isVoiceCapable() &&
                 data.getParticipantPhoneNumber() != null);
-        menu.findItem(R.id.action_call).setVisible(supportCallAction);
+        final MenuItem callItem = menu.findItem(R.id.action_call);
+        callItem.setVisible(supportCallAction
+                && !ZeroOneSpam.cannotReply(data.getParticipantPhoneNumber()));
+        if (getContext() != null) {
+            callItem.setIconTintList(ColorStateList.valueOf(
+                    ZeroOneMessagingStyleEngine.getTextPrimary(getContext())));
+        }
 
         final MenuItem pinItem = menu.findItem(R.id.action_zo_toggle_pin);
         if (pinItem != null && getContext() != null) {
@@ -925,8 +940,6 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         } else if (itemId == R.id.action_unarchive) {
             mBinding.getData().unarchiveConversation(mBinding);
             return true;
-        } else if (itemId == R.id.action_settings) {
-            return true;
         } else if (itemId == R.id.action_add_contact) {
             final ParticipantData participant = mBinding.getData().getOtherParticipant();
             Assert.notNull(participant);
@@ -1030,7 +1043,271 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             }
         }
 
+        updateNotice();
         mHost.invalidateActionBar();
+    }
+
+    /** Says above the field what the user should know, and offers what can be done about it. */
+    private void updateNotice() {
+        final Activity activity = getActivity();
+        if (activity == null || mComposeMessageView == null || !isBound()) {
+            return;
+        }
+        final ConversationData data = mBinding.getData();
+        final ParticipantData other = data.getOtherParticipant();
+        final String number = other == null ? null : other.getNormalizedDestination();
+        final Cursor cursor = mAdapter.getCursor();
+        final ConversationMessageData newest = new ConversationMessageData();
+        final boolean hasNewest = cursor != null && !cursor.isClosed() && cursor.moveToLast();
+        if (hasNewest) {
+            newest.bind(cursor);
+        }
+
+        final CharSequence oldReason = mSpamReason;
+        mSpamReason = other != null && hasNewest && newest.getIsIncoming()
+                && TextUtils.isEmpty(other.getLookupKey())
+                && !ZeroOneMessagingPrefs.isConversationPinned(activity, mConversationId)
+                ? new ZeroOneSpam(activity).reason(number, newest.getText()) : null;
+        if ((oldReason == null) != (mSpamReason == null)) {
+            mAdapter.notifyDataSetChanged();
+        }
+
+        final boolean canReply = !ZeroOneSpam.cannotReply(number);
+        final LinearLayout notice = mComposeMessageView.getNoticeView();
+        notice.removeAllViews();
+        if (mSpamReason != null) {
+            final TextView why = addNotice(notice, getString(
+                    R.string.zo_msg_spam_notice, mSpamReason));
+            why.setTextColor(ZeroOnePalette.danger(activity));
+            why.setBackground(ZeroOneUi.shape(ZeroOnePalette.dangerContainer(activity),
+                    ZeroOnePalette.dp(activity, 20f)));
+            final LinearLayout buttons = addButtons(notice);
+            addButton(buttons, R.string.zo_msg_spam_block, true, v -> confirmBlock(number));
+            addButton(buttons, R.string.zo_msg_spam_safe, false, v -> {
+                ZeroOneMessagingPrefs.addSafeSender(activity, number);
+                if (mBinding.getData().getIsArchived()) {
+                    mBinding.getData().unarchiveConversation(mBinding);
+                }
+                updateNotice();
+            });
+        } else if (hasNewest && newest.getShowResendMessage() && isReadyForAction()) {
+            final String messageId = newest.getMessageId();
+            final LinearLayout buttons = addButtons(notice);
+            addButton(buttons, R.string.zo_msg_try_again, true, v -> retrySend(messageId));
+            final SubscriptionListEntry sim = getOtherSim(newest.getSelfParticipantId());
+            if (sim != null) {
+                addButton(buttons, 0, false, v -> ResendMessageAction.resendMessage(
+                        messageId, sim.selfParticipantId))
+                        .setText(getString(R.string.zo_msg_use_sim, sim.displayName));
+            }
+        } else if (!canReply) {
+            final TextView why = addNotice(notice, getString(R.string.zo_msg_no_reply));
+            why.setGravity(Gravity.CENTER);
+            why.setTextColor(ZeroOnePalette.textSecondary(activity));
+            why.setBackground(ZeroOneUi.shape(ZeroOnePalette.surfaceMid(activity),
+                    ZeroOnePalette.dp(activity, 24f)));
+        }
+        notice.setVisibility(notice.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        mComposeMessageView.setWritingPossible(canReply);
+        mComposeMessageView.setQuickRepliesUseful(hasNewest && newest.getIsIncoming()
+                && mSpamReason == null
+                && ZeroOneOtpDetector.extractSmartAction(newest.getText()) == null);
+    }
+
+    private TextView addNotice(final LinearLayout notice, final CharSequence text) {
+        final Context context = notice.getContext();
+        final TextView view = ZeroOneUi.text(context, text, 15f,
+                ZeroOnePalette.textPrimary(context), false);
+        final int side = ZeroOneUi.dp(context, 16f);
+        final int top = ZeroOneUi.dp(context, 13f);
+        view.setPadding(side, top, side, top);
+        final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = ZeroOneUi.dp(context, 10f);
+        notice.addView(view, params);
+        return view;
+    }
+
+    private LinearLayout addButtons(final LinearLayout notice) {
+        final LinearLayout row = new LinearLayout(notice.getContext());
+        final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = ZeroOneUi.dp(notice.getContext(), 10f);
+        notice.addView(row, params);
+        return row;
+    }
+
+    private TextView addButton(final LinearLayout row, final int label, final boolean primary,
+            final View.OnClickListener listener) {
+        final TextView button = ZeroOneUi.button(row.getContext(),
+                label == 0 ? "" : getString(label), primary);
+        final int side = ZeroOneUi.dp(row.getContext(), 10f);
+        button.setPadding(side, side / 2, side, side / 2);
+        button.setOnClickListener(listener);
+        row.addView(button, ZeroOneUi.share(row.getContext()));
+        return button;
+    }
+
+    /** A SIM the message was not sent with, or null when there is only one. */
+    private SubscriptionListEntry getOtherSim(final String selfId) {
+        for (final SubscriptionListEntry entry : mBinding.getData().getSubscriptionListData()
+                .getActiveSubscriptionEntriesExcludingDefault()) {
+            if (!TextUtils.equals(entry.selfParticipantId, selfId)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private void confirmBlock(final String number) {
+        final Activity activity = getActivity();
+        if (activity == null || TextUtils.isEmpty(number)) {
+            return;
+        }
+        if (!isReadyForDeleteAction()) {
+            warnOfMissingActionConditions(false /*sending*/,
+                    null /*commandToRunAfterActionConditionResolved*/);
+            return;
+        }
+        final String conversationId = mConversationId;
+        new AlertDialog.Builder(activity, R.style.AlertDialogTheme)
+                .setTitle(getString(R.string.block_confirmation_title, number))
+                .setMessage(R.string.zo_msg_spam_block_text)
+                .setPositiveButton(R.string.zo_msg_spam_block, (dialog, which) -> {
+                    UpdateDestinationBlockedAction.updateDestinationBlocked(number, true,
+                            conversationId, (action, success, block, destination) -> { });
+                    deleteConversation();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    @Override
+    public boolean areLinksOff() {
+        return mSpamReason != null;
+    }
+
+    // Attachments
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> mPicturesLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(
+                    BugleGservicesKeys.MMS_ATTACHMENT_LIMIT_DEFAULT), this::attachAll);
+    private final ActivityResultLauncher<String[]> mFilesLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenMultipleDocuments(), this::attachAll);
+    private final ActivityResultLauncher<Void> mContactLauncher = registerForActivityResult(
+            new ActivityResultContracts.PickContact(), this::attachContact);
+    private final ActivityResultLauncher<String[]> mSeePicturesLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    granted -> {
+                        if (getContext() != null
+                                && ZeroOneChatSheets.canSeePictures(getContext())) {
+                            onAttachRequested();
+                        }
+                    });
+    private final ActivityResultLauncher<String[]> mPlaceLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), granted -> {
+                if (granted.containsValue(true)) {
+                    attachPlace();
+                } else {
+                    UiUtils.showToastAtBottom(R.string.zo_msg_place_denied);
+                }
+            });
+
+    @Override
+    public void onAttachRequested() {
+        final Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        mComposeMessageView.hideAllComposeInputs(false /* animate */);
+        final List<Action> actions = new ArrayList<>();
+        actions.add(new Action(R.drawable.ic_zo_camera, R.string.zo_msg_attach_camera,
+                () -> mComposeMessageView.showMediaPicker(MediaPicker.MEDIA_TYPE_IMAGE)));
+        actions.add(new Action(R.drawable.ic_zo_pictures, R.string.zo_msg_search_pictures,
+                () -> mPicturesLauncher.launch(new PickVisualMediaRequest.Builder()
+                        .setMediaType(
+                                ActivityResultContracts.PickVisualMedia.ImageAndVideo.INSTANCE)
+                        .build())));
+        actions.add(new Action(R.drawable.ic_zo_mic, R.string.zo_msg_attach_voice,
+                () -> mComposeMessageView.showMediaPicker(MediaPicker.MEDIA_TYPE_AUDIO)));
+        actions.add(new Action(R.drawable.ic_zo_place, R.string.zo_msg_attach_place,
+                () -> mPlaceLauncher.launch(new String[] {
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION})));
+        actions.add(new Action(R.drawable.ic_zo_contact, R.string.zo_msg_attach_contact,
+                () -> launch(mContactLauncher, null)));
+        // What fits in an MMS; other kinds of files are not carried by it
+        actions.add(new Action(R.drawable.ic_zo_file, R.string.zo_msg_attach_file,
+                () -> launch(mFilesLauncher,
+                        new String[] {"image/*", "video/*", "audio/*", "text/x-vcard"})));
+        ZeroOneChatSheets.attach(activity, actions, (uri, type) -> attach(uri, type),
+                () -> mSeePicturesLauncher.launch(new String[] {
+                        Manifest.permission.READ_MEDIA_IMAGES,
+                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED}));
+    }
+
+    private static <T> void launch(final ActivityResultLauncher<T> launcher, final T input) {
+        try {
+            launcher.launch(input);
+        } catch (final ActivityNotFoundException e) {
+            UiUtils.showToastAtBottom(R.string.activity_not_found_message);
+        }
+    }
+
+    private void attachAll(final List<Uri> uris) {
+        final Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        for (final Uri uri : uris) {
+            attach(uri, context.getContentResolver().getType(uri));
+        }
+    }
+
+    private void attachContact(final Uri contact) {
+        final Context context = getContext();
+        if (context == null || contact == null) {
+            return;
+        }
+        final Context app = context.getApplicationContext();
+        ZeroOneMessageFinder.run(() -> {
+            final Uri lookup = ContactsContract.Contacts.getLookupUri(
+                    app.getContentResolver(), contact);
+            return lookup == null ? null : Uri.withAppendedPath(
+                    ContactsContract.Contacts.CONTENT_VCARD_URI,
+                    lookup.getPathSegments().get(2));
+        }, card -> attach(card, ContentType.TEXT_X_VCARD.toLowerCase(Locale.ROOT)));
+    }
+
+    private void attach(final Uri uri, final String type) {
+        if (uri == null || getContext() == null || !isBound()) {
+            return;
+        }
+        if (type == null || !ContentType.isMediaType(type)) {
+            notifyOfAttachmentLoadFailed();
+            return;
+        }
+        mComposeMessageView.onPendingAttachmentAdded(
+                PendingAttachmentData.createPendingAttachmentData(type, uri));
+    }
+
+    /** Puts a link to where the phone is in the message. Nothing leaves before it is sent. */
+    private void attachPlace() {
+        final Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        UiUtils.showToastAtBottom(R.string.zo_msg_place_looking);
+        ZeroOnePlace.find(context, link -> {
+            if (getContext() == null || !isBound()) {
+                return;
+            }
+            if (link == null) {
+                UiUtils.showToastAtBottom(R.string.zo_msg_place_unknown);
+            } else {
+                mComposeMessageView.insertText(link);
+            }
+        });
     }
 
     /**
@@ -1094,6 +1371,7 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         super.onPause();
         if (mComposeMessageView != null && !mSuppressWriteDraft) {
             mComposeMessageView.writeDraftMessage();
+            mComposeMessageView.finishPendingSend();
         }
         mSuppressWriteDraft = false;
         mBinding.getData().unsetFocus();
@@ -1131,6 +1409,12 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                 message.consolidateText();
 
                 mBinding.getData().sendMessage(mBinding, message);
+                // Whoever gets an answer is known, so what they write is not spam
+                final ParticipantData other = mBinding.getData().getOtherParticipant();
+                if (other != null && getContext() != null) {
+                    ZeroOneMessagingPrefs.addSafeSender(
+                            getContext(), other.getNormalizedDestination());
+                }
                 mComposeMessageView.resetMediaPickerState();
             } else {
                 LogUtil.w(LogUtil.BUGLE_TAG, "Message can't be sent: conv participants not loaded");
@@ -1244,12 +1528,10 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                             (dialog, which) ->
                                     mBinding.getData().deleteMessage(mBinding, messageId))
                     .setNegativeButton(android.R.string.cancel, null);
-            builder.setOnDismissListener(dialog -> mHost.dismissActionMode());
             builder.create().show();
         } else {
             warnOfMissingActionConditions(false /*sending*/,
                     null /*commandToRunAfterActionConditionResolved*/);
-            mHost.dismissActionMode();
         }
     }
 
@@ -1283,6 +1565,7 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
             invalidateOptionsMenu();
 
             mHost.invalidateActionBar();
+            updateNotice();
 
             mRecyclerView.setVisibility(View.VISIBLE);
         }
@@ -1313,6 +1596,9 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
     }
 
     public boolean onBackPressed() {
+        if (getActivity() != null && ZeroOneChatSheets.closeOpen(getActivity())) {
+            return true;
+        }
         if (mComposeMessageView.onBackPressed()) {
             return true;
         }
@@ -1511,7 +1797,9 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
 
     @Override
     public void dismissActionMode() {
-        mHost.dismissActionMode();
+        if (mSheet != null) {
+            selectMessage(null);
+        }
     }
 
     @Override
@@ -1592,6 +1880,37 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
         mLauncher.launch(intent);
     }
 
+    /** Shows the picture beside the name, and under it the number or how many people there are. */
+    private void updateActionBarDetails(final View title, final String name) {
+        final Activity activity = getActivity();
+        final ContactIconView avatar = title.findViewById(R.id.zo_chat_avatar);
+        final TextView subtitle = title.findViewById(R.id.zo_chat_subtitle);
+        if (activity == null || avatar == null || !isBound()) {
+            return;
+        }
+        final ConversationData data = mBinding.getData();
+        final String icon = data.getIcon();
+        avatar.setImageResourceUri(icon == null ? null : Uri.parse(icon));
+        avatar.setImageClickHandlerDisabled(true);
+        String text = null;
+        if (data.getParticipantsLoaded()) {
+            final ParticipantData other = data.getOtherParticipant();
+            if (other == null) {
+                final int people = data.getNumberOfParticipantsExcludingSelf();
+                text = people > 1 ? getString(R.string.zo_msg_people, people) : null;
+            } else if (ZeroOneSpam.cannotReply(other.getNormalizedDestination())) {
+                text = getString(R.string.zo_msg_service);
+            } else if (TextUtils.isEmpty(other.getLookupKey())) {
+                text = getString(R.string.zo_msg_not_in_contacts);
+            } else if (!TextUtils.equals(other.getDisplayDestination(), name)) {
+                text = other.getDisplayDestination();
+            }
+        }
+        subtitle.setText(text == null ? null : BidiFormatter.getInstance().unicodeWrap(text));
+        subtitle.setTextColor(ZeroOneMessagingStyleEngine.getTextSecondary(activity));
+        subtitle.setVisibility(TextUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
+    }
+
     private void updateActionAndStatusBarColor(final ActionBar actionBar) {
         final Context ctx = getActivity();
         final int canvasColor = ctx != null
@@ -1618,18 +1937,24 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                 final LayoutInflater inflator = (LayoutInflater)
                         getActivity().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 customView = inflator.inflate(R.layout.action_bar_conversation_name, null);
-                customView.setOnClickListener(v -> onBackPressed());
-                actionBar.setCustomView(customView);
+                customView.setOnClickListener(v -> {
+                    if (mConversationId != null && isBound()
+                            && mBinding.getData().getParticipantsLoaded()) {
+                        UIIntents.get().launchPeopleAndOptionsActivity(
+                                getActivity(), mConversationId);
+                    }
+                });
+                actionBar.setCustomView(customView, new ActionBar.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
 
             final TextView conversationNameView = customView.findViewById(R.id.conversation_title);
             if (getActivity() != null && conversationNameView != null) {
                 conversationNameView.setTextColor(
                         ZeroOneMessagingStyleEngine.getTextPrimary(getActivity()));
-                conversationNameView.setTypeface(null, Typeface.BOLD);
-                conversationNameView.setTextSize(19f);
             }
             final String conversationName = getConversationName();
+            updateActionBarDetails(customView, conversationName);
             if (!TextUtils.isEmpty(conversationName)) {
                 // RTL : To format conversation title if it happens to be phone numbers.
                 final BidiFormatter bidiFormatter = BidiFormatter.getInstance();

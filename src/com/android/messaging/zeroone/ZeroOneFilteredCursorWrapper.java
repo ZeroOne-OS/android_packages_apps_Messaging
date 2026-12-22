@@ -8,7 +8,6 @@ package com.android.messaging.zeroone;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.CursorWrapper;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,53 +16,50 @@ import com.android.messaging.datamodel.data.ConversationListItemData;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
- * Zero-copy CursorWrapper that filters conversations by search query and smart category
- * (All, Unread, OTP, Personal, Spam) and keeps pinned conversations at the top.
+ * Shows a part of the chats without copying them, with the pinned ones first. Hidden chats are only
+ * shown when they are asked for.
  */
 public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
 
+    /** The inbox: neither hidden chats nor spam. */
     public static final int FILTER_ALL = 0;
     public static final int FILTER_UNREAD = 1;
-    public static final int FILTER_OTP = 2;
-    public static final int FILTER_PERSONAL = 3;
-    public static final int FILTER_SPAM = 4;
-    public static final int FILTER_VAULT = 5;
+    public static final int FILTER_VAULT = 2;
+    /** Everything but hidden chats: the archive, and choosing where to forward to. */
+    public static final int FILTER_VISIBLE = 3;
 
     private final int[] mIndices;
+    private final int mSpamCount;
     private int mPos = -1;
 
-    private ZeroOneFilteredCursorWrapper(@NonNull Cursor wrapped, @NonNull int[] indices) {
+    private ZeroOneFilteredCursorWrapper(@NonNull Cursor wrapped, @NonNull int[] indices,
+            int spamCount) {
         super(wrapped);
         mIndices = indices;
+        mSpamCount = spamCount;
+    }
+
+    /** How many chats were kept out of the inbox. */
+    public int getSpamCount() {
+        return mSpamCount;
     }
 
     @Nullable
-    public static Cursor wrap(
-            @NonNull Context context,
-            @Nullable Cursor source,
-            int filterMode,
-            @Nullable String rawQuery) {
+    public static Cursor wrap(@NonNull Context context, @Nullable Cursor source, int filterMode) {
         if (source == null || source.isClosed()) {
             return source;
         }
-        String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.getDefault());
         Set<String> pinnedIds = ZeroOneMessagingPrefs.getPinnedConversationIds(context);
         Set<String> lockedIds = ZeroOneMessagingPrefs.getLockedConversationIds(context);
-
-        if (filterMode == FILTER_ALL
-                && TextUtils.isEmpty(query)
-                && pinnedIds.isEmpty()
-                && lockedIds.isEmpty()) {
-            return source;
-        }
+        ZeroOneSpam spam = new ZeroOneSpam(context);
 
         List<Integer> pinnedMatches = new ArrayList<>();
         List<Integer> normalMatches = new ArrayList<>();
         ConversationListItemData item = new ConversationListItemData();
+        int spamCount = 0;
 
         int savedPos = source.getPosition();
         int count = source.getCount();
@@ -74,47 +70,18 @@ public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
             item.bind(source);
             String convId = item.getConversationId();
             boolean isLocked = convId != null && lockedIds.contains(convId);
-            if (filterMode == FILTER_VAULT) {
-                if (!isLocked) {
-                    continue;
-                }
-            } else if (isLocked) {
-                // Hide Private Vault conversations from normal inbox views
+            if (isLocked != (filterMode == FILTER_VAULT)) {
                 continue;
             }
-            String name = item.getName() != null ? item.getName() : "";
-            String snippet = item.getSnippetText() != null ? item.getSnippetText() : "";
-            String number = item.getOtherParticipantNormalizedDestination() != null
-                    ? item.getOtherParticipantNormalizedDestination() : "";
-
-            if (!TextUtils.isEmpty(query)) {
-                boolean queryMatch =
-                        name.toLowerCase(Locale.getDefault()).contains(query)
-                                || snippet.toLowerCase(Locale.getDefault()).contains(query)
-                                || number.toLowerCase(Locale.getDefault()).contains(query);
-                if (!queryMatch) {
+            if (filterMode != FILTER_VAULT && filterMode != FILTER_VISIBLE) {
+                if (spam.reason(item) != null) {
+                    spamCount++;
+                    continue;
+                }
+                if (filterMode == FILTER_UNREAD && item.getIsRead()) {
                     continue;
                 }
             }
-
-            if (filterMode == FILTER_UNREAD && item.getIsRead()) {
-                continue;
-            } else if (filterMode == FILTER_OTP) {
-                if (ZeroOneOtpDetector.extractOtp(snippet) == null) {
-                    continue;
-                }
-            } else if (filterMode == FILTER_SPAM) {
-                if (!ZeroOneOtpDetector.isSuspectedSpam(context, name, snippet)) {
-                    continue;
-                }
-            } else if (filterMode == FILTER_PERSONAL) {
-                boolean isOtp = ZeroOneOtpDetector.extractOtp(snippet) != null;
-                boolean isSpam = ZeroOneOtpDetector.isSuspectedSpam(context, name, snippet);
-                if (isOtp || isSpam) {
-                    continue;
-                }
-            }
-
             if (convId != null && pinnedIds.contains(convId)) {
                 pinnedMatches.add(i);
             } else {
@@ -133,7 +100,7 @@ public final class ZeroOneFilteredCursorWrapper extends CursorWrapper {
         for (int n : normalMatches) {
             indices[idx++] = n;
         }
-        return new ZeroOneFilteredCursorWrapper(source, indices);
+        return new ZeroOneFilteredCursorWrapper(source, indices, spamCount);
     }
 
     @Override

@@ -6,20 +6,16 @@
 <resources>
     <!-- ZeroOne Messages 2.0 Header & Visual Style -->
     <string name="zo_msg_header_title">Messages</string>
-    <string name="zo_msg_search_hint">Search messages, OTPs, numbers…</string>
+    <string name="zo_msg_search_hint">Search messages</string>
 
     <!-- Smart Category Filter Chips -->
     <string name="zo_msg_filter_all">All</string>
     <string name="zo_msg_filter_unread">Unread</string>
-    <string name="zo_msg_filter_otp">OTP</string>
-    <string name="zo_msg_filter_personal">Personal</string>
     <string name="zo_msg_filter_spam">Spam</string>
 
     <!-- OTP & Smart Badges -->
     <string name="zo_msg_copy_otp_action">Copy %1$s</string>
-    <string name="zo_msg_copy_otp_chip">Copy OTP · %1$s</string>
     <string name="zo_msg_otp_copied">OTP %1$s copied to clipboard</string>
-    <string name="zo_msg_spam_badge">Spam</string>
     <string name="zo_msg_pin_badge">Pinned</string>
     <string name="zo_msg_pinned">Conversation pinned</string>
     <string name="zo_msg_unpinned">Conversation unpinned</string>
@@ -75,8 +71,6 @@
     <string name="zo_msg_moved_to_vault">Moved to Private Vault</string>
     <string name="zo_msg_removed_from_vault">Removed from Private Vault</string>
 
-    <string name="zo_msg_copy_tracking_chip">Copy tracking · %1$s</string>
-    <string name="zo_msg_copy_booking_chip">Copy Code · %1$s</string>
     <string name="zo_msg_tracking_copied">Tracking %1$s copied</string>
     <string name="zo_msg_code_copied">Code %1$s copied</string>
 
@@ -86,21 +80,13 @@
 
     <string name="zo_msg_starred_title">Starred messages</string>
     <string name="zo_msg_starred_summary">View bookmarked SMS messages</string>
-    <string name="zo_msg_starred_empty">No starred messages yet.\nLong-press a message bubble and tap Star.</string>
     <string name="zo_msg_star">Star</string>
     <string name="zo_msg_unstar">Unstar</string>
     <string name="zo_msg_starred_added">Message starred</string>
     <string name="zo_msg_starred_removed">Removed from starred</string>
     <string name="zo_msg_copy">Copy</string>
-    <string name="zo_msg_copied">Copied to clipboard</string>
 
-    <string name="zo_msg_undo_sending">Sending in %1$ds…</string>
-    <string name="zo_msg_undo">Undo</string>
-    <string name="zo_msg_send_cancelled">Message send cancelled</string>
 
-    <string name="zo_msg_schedule_sms">Schedule SMS</string>
-    <string name="zo_msg_schedule_sim_subject">Switch SIM / Add subject</string>
-    <string name="zo_msg_schedule_choose">Send options</string>
     <string name="zo_msg_schedule_empty_text">Type a message first to schedule it</string>
     <string name="zo_msg_schedule_past_time">Please choose a future date and time</string>
     <string name="zo_msg_scheduled_confirm">SMS scheduled for %1$s</string>
@@ -108,7 +94,6 @@
     <string name="zo_msg_scheduled_summary">%1$d pending</string>
     <string name="zo_msg_scheduled_empty">No scheduled messages</string>
     <string name="zo_msg_scheduled_cancel_confirm">Cancel scheduled SMS to %1$s?</string>
-    <string name="zo_msg_scheduled_cancelled">Scheduled SMS cancelled</string>
 
     <string name="zo_msg_open_whatsapp">Open in WhatsApp</string>
     <string name="zo_msg_open_telegram">Open in Telegram</string>
@@ -151,4 +136,118 @@
     <string name="zo_msg_backup_imported">Restored %1$d SMS messages</string>
     <string name="zo_msg_backup_failed">Backup/restore failed</string>
     <string name="zo_msg_sim_pill">SIM %1$d</string>
+
+    <!-- Messages: pages, header and rows -->
+    <string name="zo_msg_page_chats">Chats</string>
+    <string name="zo_msg_page_codes">Codes</string>
+    <string name="zo_msg_new_message">New message</string>
+    <string name="zo_msg_back">Back</string>
+    <string name="zo_msg_more">More options</string>
+    <string name="zo_msg_search">Search</string>
+    <string name="zo_msg_search_clear">Clear the search</string>
+    <string name="zo_msg_search_everything">Everything</string>
+    <string name="zo_msg_search_links">Links</string>
+    <string name="zo_msg_search_pictures">Pictures</string>
+    <string name="zo_msg_search_places">Places</string>
+    <string name="zo_msg_search_start">Find any message</string>
+    <string name="zo_msg_search_start_text">Type a word, a name or a number, or choose links, pictures or places.</string>
+    <string name="zo_msg_search_none">Nothing found</string>
+    <string name="zo_msg_selected">%1$d selected</string>
+    <string name="zo_msg_select_all">Select all</string>
+    <string name="zo_msg_read">Read</string>
+    <string name="zo_msg_pin">Pin</string>
+    <string name="zo_msg_unpin">Unpin</string>
+    <string name="zo_msg_put_back">Put back</string>
+    <string name="zo_msg_you_wrote">You: %1$s</string>
+    <string name="zo_msg_from_when">%1$s, %2$s</string>
+    <string name="zo_msg_starred_short">Starred</string>
+    <string name="zo_msg_scheduled_short">Scheduled</string>
+
+    <!-- Messages: pages with nothing on them -->
+    <string name="zo_msg_none">No messages yet</string>
+    <string name="zo_msg_none_text">Write the first one.</string>
+    <string name="zo_msg_all_read">Everything is read</string>
+    <string name="zo_msg_archive_none">Nothing in the archive</string>
+    <string name="zo_msg_archive_none_text">Swipe a chat to the right to put it here. It comes back by itself when someone writes.</string>
+    <string name="zo_msg_starred_none">No starred messages</string>
+    <string name="zo_msg_starred_none_text">Hold a message and choose Star to find it here again.</string>
+    <string name="zo_msg_scheduled_none_text">Hold the send button to choose when a message goes out.</string>
+    <string name="zo_msg_codes_sign_in">Sign-in codes</string>
+    <string name="zo_msg_codes_parcels">Parcels</string>
+    <string name="zo_msg_codes_bookings">Payments and bookings</string>
+    <string name="zo_msg_codes_none">No codes</string>
+    <string name="zo_msg_codes_none_text">Sign-in codes, parcel numbers and bookings you receive are collected here.</string>
+    <string name="zo_msg_not_default_title">Not your SMS app yet</string>
+    <string name="zo_msg_not_default_short">Messages can\'t send or receive.</string>
+    <string name="zo_msg_not_default_text">Android only lets one app send and receive texts. Choose Messages to use it here.</string>
+    <string name="zo_msg_not_default_use">Use Messages</string>
+
+    <!-- Messages: vault -->
+    <string name="zo_msg_vault_lock">Lock the vault</string>
+    <string name="zo_msg_vault_unlock">Unlock</string>
+    <string name="zo_msg_vault_locked">The vault is locked</string>
+    <string name="zo_msg_vault_take_out">Take out</string>
+    <string name="zo_msg_vault_hidden_title">Hidden from chats and search</string>
+    <string name="zo_msg_vault_hidden_text">A notification only says “New hidden message”.</string>
+    <string name="zo_msg_vault_none">The vault is empty</string>
+    <string name="zo_msg_vault_none_text">Hold a chat and choose Vault to hide it here.</string>
+
+    <!-- Messages: spam -->
+    <string name="zo_msg_spam_word">Contains your blocked word “%1$s”</string>
+    <string name="zo_msg_spam_link">Unknown sender with a link</string>
+    <string name="zo_msg_spam_blocked">You blocked this sender</string>
+    <string name="zo_msg_spam_none">No spam</string>
+    <string name="zo_msg_spam_none_text">Messages that look like spam are kept here, out of the inbox.</string>
+    <string name="zo_msg_delete_all">Delete all</string>
+    <string name="zo_msg_delete_all_title">Delete all spam?</string>
+    <string name="zo_msg_delete_all_text">%1$d chats will be deleted. This can\'t be undone.</string>
+    <string name="zo_msg_scheduled_change">Will be sent %1$s. Tap to change.</string>
+    <string name="zo_msg_scheduled_cancel_yes">Don\'t send</string>
+    <string name="zo_msg_scheduled_cancel_no">Keep</string>
+
+    <!-- Chat -->
+    <string name="zo_msg_people">%1$d people</string>
+    <string name="zo_msg_service">Service number</string>
+    <string name="zo_msg_not_in_contacts">Not in contacts</string>
+    <string name="zo_msg_no_reply">You can\'t reply to this sender</string>
+    <string name="zo_msg_spam_notice">Looks like spam: %1$s. Links are switched off.</string>
+    <string name="zo_msg_spam_block">Delete and block</string>
+    <string name="zo_msg_spam_block_text">The chat will be deleted, and you won\'t get messages from this number any more.</string>
+    <string name="zo_msg_spam_safe">This is safe</string>
+    <string name="zo_msg_try_again">Try again</string>
+    <string name="zo_msg_use_sim">Use %1$s</string>
+    <string name="zo_msg_undo_seconds">Undo, %1$d s</string>
+    <string name="zo_msg_forward">Forward</string>
+    <string name="zo_msg_select">Select</string>
+    <string name="zo_msg_select_text">Select text</string>
+    <string name="zo_msg_details">Details</string>
+
+    <!-- Attach -->
+    <string name="zo_msg_attach">Attach</string>
+    <string name="zo_msg_attach_recent">Show the last pictures here</string>
+    <string name="zo_msg_attach_recent_text">Asks for access to your pictures</string>
+    <string name="zo_msg_attach_picture">Attach this picture</string>
+    <string name="zo_msg_attach_camera">Camera</string>
+    <string name="zo_msg_attach_voice">Voice</string>
+    <string name="zo_msg_attach_place">Place</string>
+    <string name="zo_msg_attach_contact">Contact</string>
+    <string name="zo_msg_attach_file">File</string>
+    <string name="zo_msg_place_looking">Finding where you are…</string>
+    <string name="zo_msg_place_unknown">Your place could not be found. Is location switched on?</string>
+    <string name="zo_msg_place_denied">Without access to your location, no place can be added.</string>
+
+    <!-- Send later -->
+    <string name="zo_msg_later">Send later</string>
+    <string name="zo_msg_later_tonight">Tonight</string>
+    <string name="zo_msg_later_tomorrow">Tomorrow morning</string>
+    <string name="zo_msg_later_monday">Monday morning</string>
+    <string name="zo_msg_later_pick">Pick a time</string>
+    <string name="zo_msg_later_subject">Add subject</string>
+    <string name="zo_msg_later_group">A message to a group can\'t be sent later yet.</string>
+
+    <!-- New message and notifications -->
+    <string name="zo_msg_new_group">New group</string>
+    <string name="zo_msg_new_group_text">Several people in one chat</string>
+    <string name="zo_msg_often_written">Frequent contacts</string>
+    <string name="zo_msg_reply">Reply</string>
 </resources>

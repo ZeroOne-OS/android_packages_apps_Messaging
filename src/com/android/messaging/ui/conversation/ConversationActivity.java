@@ -229,12 +229,6 @@ public class ConversationActivity extends BugleActionBarActivity
 
     @Override
     public void onBackPressed() {
-        // If action mode is active dismiss it
-        if (getActionMode() != null) {
-            dismissActionMode();
-            return;
-        }
-
         // Let the conversation fragment handle the back press.
         final ConversationFragment conversationFragment = getConversationFragment();
         if (conversationFragment != null && conversationFragment.onBackPressed()) {

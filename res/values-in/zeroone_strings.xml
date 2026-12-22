@@ -5,18 +5,13 @@
 -->
 <resources>
     <string name="zo_msg_header_title">Pesan</string>
-    <string name="zo_msg_search_hint">Cari pesan, kode OTP, nomor…</string>
 
     <string name="zo_msg_filter_all">Semua</string>
     <string name="zo_msg_filter_unread">Belum dibaca</string>
-    <string name="zo_msg_filter_otp">OTP</string>
-    <string name="zo_msg_filter_personal">Pribadi</string>
     <string name="zo_msg_filter_spam">Spam</string>
 
     <string name="zo_msg_copy_otp_action">Salin %1$s</string>
-    <string name="zo_msg_copy_otp_chip">Salin OTP · %1$s</string>
     <string name="zo_msg_otp_copied">OTP %1$s disalin ke papan klip</string>
-    <string name="zo_msg_spam_badge">Spam</string>
     <string name="zo_msg_pin_badge">Disematkan</string>
     <string name="zo_msg_pinned">Percakapan disematkan</string>
     <string name="zo_msg_unpinned">Sematkan dilepas</string>
@@ -65,8 +60,6 @@
     <string name="zo_msg_moved_to_vault">Dipindahkan ke Brankas Privat</string>
     <string name="zo_msg_removed_from_vault">Dikeluarkan dari Brankas Privat</string>
 
-    <string name="zo_msg_copy_tracking_chip">Salin Resi · %1$s</string>
-    <string name="zo_msg_copy_booking_chip">Salin Kode · %1$s</string>
     <string name="zo_msg_tracking_copied">Resi %1$s disalin</string>
     <string name="zo_msg_code_copied">Kode %1$s disalin</string>
 
@@ -76,21 +69,13 @@
 
     <string name="zo_msg_starred_title">Pesan berbintang</string>
     <string name="zo_msg_starred_summary">Lihat pesan SMS yang disimpan</string>
-    <string name="zo_msg_starred_empty">Belum ada pesan berbintang.\nTekan tahan gelembung chat lalu pilih Bintang.</string>
     <string name="zo_msg_star">Bintang</string>
     <string name="zo_msg_unstar">Hapus bintang</string>
     <string name="zo_msg_starred_added">Pesan ditandai bintang</string>
     <string name="zo_msg_starred_removed">Bintang dihapus</string>
     <string name="zo_msg_copy">Salin</string>
-    <string name="zo_msg_copied">Disalin ke papan klip</string>
 
-    <string name="zo_msg_undo_sending">Mengirim dalam %1$dd…</string>
-    <string name="zo_msg_undo">Batal</string>
-    <string name="zo_msg_send_cancelled">Pengiriman pesan dibatalkan</string>
 
-    <string name="zo_msg_schedule_sms">Jadwalkan SMS</string>
-    <string name="zo_msg_schedule_sim_subject">Pilih SIM / Tambah subjek</string>
-    <string name="zo_msg_schedule_choose">Opsi kirim</string>
     <string name="zo_msg_schedule_empty_text">Ketik pesan dulu sebelum menjadwalkan</string>
     <string name="zo_msg_schedule_past_time">Pilih tanggal dan jam di masa depan</string>
     <string name="zo_msg_scheduled_confirm">SMS dijadwalkan untuk %1$s</string>
@@ -98,7 +83,6 @@
     <string name="zo_msg_scheduled_summary">%1$d menunggu</string>
     <string name="zo_msg_scheduled_empty">Tidak ada pesan terjadwal</string>
     <string name="zo_msg_scheduled_cancel_confirm">Batalkan SMS terjadwal ke %1$s?</string>
-    <string name="zo_msg_scheduled_cancelled">SMS terjadwal dibatalkan</string>
 
     <string name="zo_msg_open_whatsapp">Buka di WhatsApp</string>
     <string name="zo_msg_open_telegram">Buka di Telegram</string>
@@ -131,4 +115,103 @@
     <string name="zo_msg_backup_imported">%1$d pesan SMS berhasil dipulihkan</string>
     <string name="zo_msg_backup_failed">Gagal mencadangkan/memulihkan SMS</string>
     <string name="zo_msg_sim_pill">SIM %1$d</string>
+    <string name="zo_msg_search_hint">Cari pesan</string>
+    <string name="zo_msg_page_chats">Obrolan</string>
+    <string name="zo_msg_page_codes">Kode</string>
+    <string name="zo_msg_new_message">Pesan baru</string>
+    <string name="zo_msg_back">Kembali</string>
+    <string name="zo_msg_more">Opsi lainnya</string>
+    <string name="zo_msg_search">Mencari</string>
+    <string name="zo_msg_search_clear">Hapus pencarian</string>
+    <string name="zo_msg_search_everything">Semuanya</string>
+    <string name="zo_msg_search_links">Tautan</string>
+    <string name="zo_msg_search_pictures">Gambar</string>
+    <string name="zo_msg_search_places">Lokasi</string>
+    <string name="zo_msg_search_start">Temukan pesan apa pun</string>
+    <string name="zo_msg_search_start_text">Ketikkan kata, nama, atau nomor, atau pilih tautan, gambar, atau tempat.</string>
+    <string name="zo_msg_search_none">Tidak ada yang ditemukan</string>
+    <string name="zo_msg_selected">%1$d dipilih</string>
+    <string name="zo_msg_select_all">Pilih semua</string>
+    <string name="zo_msg_read">Dibaca</string>
+    <string name="zo_msg_pin">Sematkan</string>
+    <string name="zo_msg_unpin">Lepas</string>
+    <string name="zo_msg_put_back">Kembalikan</string>
+    <string name="zo_msg_you_wrote">Anda: %1$s</string>
+    <string name="zo_msg_from_when">%1$s, %2$s</string>
+    <string name="zo_msg_starred_short">Berbintang</string>
+    <string name="zo_msg_scheduled_short">Terjadwal</string>
+    <string name="zo_msg_none">Belum ada pesan</string>
+    <string name="zo_msg_none_text">Tulis yang pertama.</string>
+    <string name="zo_msg_all_read">Semuanya dibaca</string>
+    <string name="zo_msg_archive_none">Tidak ada apa pun di arsip</string>
+    <string name="zo_msg_archive_none_text">Geser obrolan ke kanan untuk meletakkannya di sini. Obrolan kembali dengan sendirinya ketika seseorang menulis.</string>
+    <string name="zo_msg_starred_none">Tidak ada pesan berbintang</string>
+    <string name="zo_msg_starred_none_text">Tahan pesan dan pilih Bintang untuk menemukannya lagi di sini.</string>
+    <string name="zo_msg_scheduled_none_text">Tahan tombol kirim untuk memilih kapan pesan keluar.</string>
+    <string name="zo_msg_codes_sign_in">Kode masuk</string>
+    <string name="zo_msg_codes_parcels">Paket</string>
+    <string name="zo_msg_codes_bookings">Pembayaran dan pemesanan</string>
+    <string name="zo_msg_codes_none">Tidak ada kode</string>
+    <string name="zo_msg_codes_none_text">Kode masuk, nomor paket, dan pemesanan yang Anda terima dikumpulkan di sini.</string>
+    <string name="zo_msg_not_default_title">Belum jadi aplikasi SMS Anda</string>
+    <string name="zo_msg_not_default_short">Aplikasi ini belum bisa mengirim atau menerima pesan.</string>
+    <string name="zo_msg_not_default_text">Android hanya mengizinkan satu aplikasi mengirim dan menerima teks. Pilih Pesan untuk menggunakannya di sini.</string>
+    <string name="zo_msg_not_default_use">Gunakan Pesan</string>
+    <string name="zo_msg_vault_lock">Kunci brankas</string>
+    <string name="zo_msg_vault_unlock">Membuka kunci</string>
+    <string name="zo_msg_vault_locked">Brankas terkunci</string>
+    <string name="zo_msg_vault_take_out">Keluarkan</string>
+    <string name="zo_msg_vault_hidden_title">Tersembunyi dari obrolan dan pencarian</string>
+    <string name="zo_msg_vault_hidden_text">Notifikasi hanya mengatakan “Pesan tersembunyi baru”.</string>
+    <string name="zo_msg_vault_none">Brankas kosong</string>
+    <string name="zo_msg_vault_none_text">Tahan obrolan dan pilih Brankas untuk menyembunyikannya di sini.</string>
+    <string name="zo_msg_spam_word">Berisi kata Anda yang diblokir \"%1$s\"</string>
+    <string name="zo_msg_spam_link">Pengirim tidak dikenal dengan tautan</string>
+    <string name="zo_msg_spam_blocked">Anda memblokir pengirim ini</string>
+    <string name="zo_msg_spam_none">Tidak ada spam</string>
+    <string name="zo_msg_spam_none_text">Pesan yang tampak seperti spam disimpan di sini, di luar kotak masuk.</string>
+    <string name="zo_msg_delete_all">Hapus semua</string>
+    <string name="zo_msg_delete_all_title">Hapus semua spam?</string>
+    <string name="zo_msg_delete_all_text">%1$d obrolan akan dihapus. Hal ini tidak dapat dibatalkan.</string>
+    <string name="zo_msg_scheduled_cancel_yes">Jangan kirim</string>
+    <string name="zo_msg_people">%1$d orang</string>
+    <string name="zo_msg_service">Nomor layanan</string>
+    <string name="zo_msg_not_in_contacts">Tidak di kontak</string>
+    <string name="zo_msg_no_reply">Anda tidak dapat membalas pengirim ini</string>
+    <string name="zo_msg_spam_notice">Sepertinya spam: %1$s. Tautan dimatikan.</string>
+    <string name="zo_msg_spam_block">Hapus dan blokir</string>
+    <string name="zo_msg_spam_block_text">Obrolan akan dihapus, dan Anda tidak akan menerima pesan dari nomor ini lagi.</string>
+    <string name="zo_msg_spam_safe">Ini aman</string>
+    <string name="zo_msg_try_again">Coba lagi</string>
+    <string name="zo_msg_use_sim">Gunakan %1$s</string>
+    <string name="zo_msg_undo_seconds">Batalkan, %1$d dtk</string>
+    <string name="zo_msg_forward">Teruskan</string>
+    <string name="zo_msg_select">Pilih</string>
+    <string name="zo_msg_select_text">Pilih teks</string>
+    <string name="zo_msg_details">Detail</string>
+    <string name="zo_msg_attach">Lampirkan</string>
+    <string name="zo_msg_attach_recent">Tunjukkan gambar terakhir di sini</string>
+    <string name="zo_msg_attach_recent_text">Meminta akses ke gambar Anda</string>
+    <string name="zo_msg_attach_picture">Lampirkan gambar ini</string>
+    <string name="zo_msg_attach_camera">Kamera</string>
+    <string name="zo_msg_attach_voice">Suara</string>
+    <string name="zo_msg_attach_place">Lokasi</string>
+    <string name="zo_msg_attach_contact">Kontak</string>
+    <string name="zo_msg_attach_file">File</string>
+    <string name="zo_msg_place_looking">Menemukan di mana Anda berada…</string>
+    <string name="zo_msg_place_unknown">Tempat Anda tidak dapat ditemukan. Apakah lokasi diaktifkan?</string>
+    <string name="zo_msg_place_denied">Tanpa akses ke lokasi Anda, tidak ada tempat yang dapat ditambahkan.</string>
+    <string name="zo_msg_later">Kirim nanti</string>
+    <string name="zo_msg_later_tonight">Malam ini</string>
+    <string name="zo_msg_later_tomorrow">Besok pagi</string>
+    <string name="zo_msg_later_monday">Senin pagi</string>
+    <string name="zo_msg_later_pick">Pilih waktu</string>
+    <string name="zo_msg_later_subject">Tambahkan subjek</string>
+    <string name="zo_msg_later_group">Pesan ke grup belum dapat dikirim nanti.</string>
+    <string name="zo_msg_new_group">Grup baru</string>
+    <string name="zo_msg_new_group_text">Beberapa orang dalam satu obrolan</string>
+    <string name="zo_msg_reply">Balas</string>
+    <string name="zo_msg_scheduled_change">Dikirim %1$s. Ketuk untuk mengubah.</string>
+    <string name="zo_msg_scheduled_cancel_no">Biarkan</string>
+    <string name="zo_msg_often_written">Sering dihubungi</string>
 </resources>

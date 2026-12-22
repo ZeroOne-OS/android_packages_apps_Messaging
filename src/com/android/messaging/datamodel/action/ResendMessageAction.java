@@ -47,7 +47,17 @@ public class ResendMessageAction extends Action implements Parcelable {
         action.start();
     }
 
+    /**
+     * Manual send of an existing message with another SIM
+     */
+    public static void resendMessage(final String messageId, final String selfId) {
+        final ResendMessageAction action = new ResendMessageAction(messageId);
+        action.actionParameters.putString(KEY_SELF_ID, selfId);
+        action.start();
+    }
+
     // Core parameters needed for all types of message
+    private static final String KEY_SELF_ID = "self_id";
     private static final String KEY_MESSAGE_ID = "message_id";
 
     /**
@@ -84,6 +94,11 @@ public class ResendMessageAction extends Action implements Parcelable {
             final ContentValues values = new ContentValues();
             values.put(MessageColumns.STATUS, MessageData.BUGLE_STATUS_OUTGOING_YET_TO_SEND);
             values.put(MessageColumns.RETRY_START_TIMESTAMP, timestamp);
+            final String newSelfId = actionParameters.getString(KEY_SELF_ID);
+            final String selfId = newSelfId != null ? newSelfId : message.getSelfId();
+            if (newSelfId != null) {
+                values.put(MessageColumns.SELF_PARTICIPANT_ID, newSelfId);
+            }
 
             // Row must exist as was just loaded above (on ActionService thread)
             BugleDatabaseOperations.updateMessageRow(db, message.getMessageId(), values);
@@ -91,7 +106,7 @@ public class ResendMessageAction extends Action implements Parcelable {
             MessagingContentProvider.notifyMessagesChanged(message.getConversationId());
 
             actionParameters.putInt(KEY_SUB_ID,
-                    BugleDatabaseOperations.getSelfSubscriptionId(db, message.getSelfId()));
+                    BugleDatabaseOperations.getSelfSubscriptionId(db, selfId));
 
             // Whether we succeeded or failed we will check and maybe schedule some more work
             ProcessPendingMessagesAction.scheduleProcessPendingMessagesAction(false, this);

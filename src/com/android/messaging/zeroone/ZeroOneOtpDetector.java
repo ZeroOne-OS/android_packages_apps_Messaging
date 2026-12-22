@@ -18,7 +18,6 @@ import androidx.annotation.Nullable;
 
 import com.android.messaging.R;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -197,27 +196,5 @@ public final class ZeroOneOtpDetector {
                 context,
                 context.getString(R.string.zo_msg_otp_copied, otpCode),
                 Toast.LENGTH_SHORT).show();
-    }
-
-    /**
-     * Checks whether a sender/snippet matches the user's local anti-spam keyword list.
-     */
-    public static boolean isSuspectedSpam(
-            @NonNull Context context, @Nullable String sender, @Nullable String snippet) {
-        List<String> keywords = ZeroOneMessagingPrefs.getSpamKeywords(context);
-        if (keywords.isEmpty()) {
-            return false;
-        }
-        String combined = ((sender != null ? sender : "") + " " + (snippet != null ? snippet : ""))
-                .toLowerCase(Locale.getDefault());
-        if (TextUtils.isEmpty(combined.trim())) {
-            return false;
-        }
-        for (String kw : keywords) {
-            if (!TextUtils.isEmpty(kw) && combined.contains(kw)) {
-                return true;
-            }
-        }
-        return false;
     }
 }

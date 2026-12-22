@@ -45,6 +45,7 @@ import com.android.messaging.ui.conversationlist.ConversationListItemView;
 import com.android.messaging.util.Dates;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.PhoneUtils;
+import com.android.messaging.zeroone.ZeroOneFilteredCursorWrapper;
 
 public class WidgetConversationListService extends RemoteViewsService {
     private static final String TAG = LogUtil.BUGLE_WIDGET_TAG;
@@ -66,11 +67,14 @@ public class WidgetConversationListService extends RemoteViewsService {
 
         @Override
         protected Cursor doQuery() {
-            return  mContext.getContentResolver().query(MessagingContentProvider.CONVERSATIONS_URI,
-                    ConversationListItemData.PROJECTION,
-                    ConversationListData.WHERE_NOT_ARCHIVED,
-                    null,       // selection args
-                    ConversationListData.SORT_ORDER);
+            // Without hidden chats and spam, like the list in the app
+            return ZeroOneFilteredCursorWrapper.wrap(mContext,
+                    mContext.getContentResolver().query(MessagingContentProvider.CONVERSATIONS_URI,
+                            ConversationListItemData.PROJECTION,
+                            ConversationListData.WHERE_NOT_ARCHIVED,
+                            null,       // selection args
+                            ConversationListData.SORT_ORDER),
+                    ZeroOneFilteredCursorWrapper.FILTER_ALL);
         }
 
         /**

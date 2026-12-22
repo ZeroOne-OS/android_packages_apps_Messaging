@@ -16,14 +16,10 @@
  */
 package com.android.messaging.ui.conversationlist;
 
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.view.MenuItem;
 
 import androidx.appcompat.app.ActionBar;
 
-import com.android.messaging.R;
-import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 
 public class ArchivedConversationListActivity extends AbstractConversationListActivity {
 
@@ -40,42 +36,15 @@ public class ArchivedConversationListActivity extends AbstractConversationListAc
         invalidateActionBar();
     }
 
+    @Override
     protected void updateActionBar(ActionBar actionBar) {
-        actionBar.setTitle(getString(R.string.archived_activity_title));
-        actionBar.setDisplayShowTitleEnabled(true);
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setBackgroundDrawable(
-                new ColorDrawable(ZeroOneMessagingStyleEngine.getCanvasColor(this)));
-        actionBar.setElevation(0f);
-        actionBar.show();
+        // The list has its own header; the title is for the list of recent apps
         super.updateActionBar(actionBar);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (isInConversationListSelectMode()) {
-            exitMultiSelectState();
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem menuItem) {
-        if (menuItem.getItemId() == android.R.id.home) {
-            onActionBarHome();
-            return true;
-        }
-        return super.onOptionsItemSelected(menuItem);
-    }
-
-    @Override
-    public void onActionBarHome() {
-        onBackPressed();
+        actionBar.hide();
     }
 
     @Override
     public boolean isSwipeAnimatable() {
-        return false;
+        return !isSelectionMode();
     }
 }

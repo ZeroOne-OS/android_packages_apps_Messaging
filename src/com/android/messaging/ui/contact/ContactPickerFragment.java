@@ -18,6 +18,8 @@
 package com.android.messaging.ui.contact;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -34,6 +36,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -66,6 +69,10 @@ import com.android.messaging.util.ImeUtil;
 import com.android.messaging.util.LogUtil;
 import com.android.messaging.util.PhoneUtils;
 import com.android.messaging.util.UiUtils;
+import com.android.messaging.zeroone.ZeroOneLines;
+import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
+
+import org.zeroone.support.appstyle.ZeroOneUi;
 
 import java.util.ArrayList;
 import java.util.Set;
@@ -96,6 +103,8 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
     // The contact picker mode when max number of participants is reached.
     public static final int MODE_PICK_MAX_PARTICIPANTS = 4;
 
+    private static final int FREQUENT_SHOWN = 5;
+
     public interface ContactPickerFragmentHost {
         void onGetOrCreateNewConversation(String conversationId);
         void onBackButtonPressed();
@@ -110,7 +119,11 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
     private ContactRecipientAutoCompleteView mRecipientTextView;
     private CustomHeaderViewPager mCustomHeaderViewPager;
     private AllContactsListViewHolder mAllContactsListViewHolder;
-    private FrequentContactsListViewHolder mFrequentContactsListViewHolder;
+    // Above the contacts: starting a group, and who is written to most
+    private LinearLayout mListHeader;
+    private Cursor mFrequentContacts;
+    // Several people are chosen for one chat, before it starts
+    private boolean mStartingGroup;
     private View mRootView;
     private View mPendingExplodeView;
     private View mComposeDivider;
@@ -127,7 +140,6 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
     public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mAllContactsListViewHolder = new AllContactsListViewHolder(getActivity(), this);
-        mFrequentContactsListViewHolder = new FrequentContactsListViewHolder(getActivity(), this);
 
         if (ContactUtil.hasReadContactsPermission()) {
             mBinding.bind(DataModel.get().createContactPickerData(getActivity(), this));
@@ -168,25 +180,33 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
             }
         });
 
+        mListHeader = new LinearLayout(requireContext());
+        mListHeader.setOrientation(LinearLayout.VERTICAL);
+        mAllContactsListViewHolder.setHeader(mListHeader);
+        updateListHeader();
+
         final CustomHeaderPagerViewHolder[] viewHolders = {
-                mFrequentContactsListViewHolder,
                 mAllContactsListViewHolder };
 
         mCustomHeaderViewPager = view.findViewById(R.id.contact_pager);
         mCustomHeaderViewPager.setViewHolders(viewHolders);
-        mCustomHeaderViewPager.setViewPagerTabHeight(CustomHeaderViewPager.DEFAULT_TAB_STRIP_SIZE);
-        mCustomHeaderViewPager.setBackgroundColor(getResources()
-                .getColor(R.color.contact_picker_background, requireActivity().getTheme()));
-
-        // The view pager defaults to the frequent contacts page.
-        mCustomHeaderViewPager.setCurrentItem(0);
+        mCustomHeaderViewPager.setViewPagerTabHeight(0);
+        final int canvas = ZeroOneMessagingStyleEngine.getCanvasColor(requireContext());
+        final int ink = ZeroOneMessagingStyleEngine.getTextPrimary(requireContext());
+        view.setBackgroundColor(canvas);
+        mCustomHeaderViewPager.setBackgroundColor(canvas);
 
         mToolbar = view.findViewById(R.id.toolbar);
-        mToolbar.setNavigationIcon(R.drawable.ic_arrow_back_light);
+        mToolbar.setBackgroundColor(canvas);
+        mToolbar.setNavigationIcon(R.drawable.ic_zo_back);
+        mToolbar.getNavigationIcon().setTint(ink);
         mToolbar.setNavigationContentDescription(R.string.back);
         mToolbar.setNavigationOnClickListener(v -> mHost.onBackButtonPressed());
 
         mToolbar.inflateMenu(R.menu.compose_menu);
+        for (int i = 0; i < mToolbar.getMenu().size(); i++) {
+            mToolbar.getMenu().getItem(i).setIconTintList(ColorStateList.valueOf(ink));
+        }
         mToolbar.setOnMenuItemClickListener(this);
 
         mComposeDivider = view.findViewById(R.id.compose_contact_divider);
@@ -227,7 +247,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                 menuItem.setIcon(R.drawable.ic_ime_light);
             } else {
                 mRecipientTextView.setInputType(baseInputType | InputType.TYPE_CLASS_TEXT);
-                menuItem.setIcon(R.drawable.ic_numeric_dialpad);
+                menuItem.setIcon(R.drawable.ic_zo_dialpad);
             }
             ImeUtil.get().showImeKeyboard(requireActivity(), mRecipientTextView);
             return true;
@@ -254,11 +274,52 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
     @Override // From ContactPickerDataListener
     public void onFrequentContactsCursorUpdated(final Cursor data) {
         mBinding.ensureBound();
-        mFrequentContactsListViewHolder.onContactsCursorUpdated(data);
-        if (data != null && data.getCount() == 0) {
-            // Show the all contacts list when there's no frequents.
-            mCustomHeaderViewPager.setCurrentItem(1);
+        mFrequentContacts = data;
+        updateListHeader();
+    }
+
+    /** Fills the space above the contacts. */
+    private void updateListHeader() {
+        final Context context = getContext();
+        if (mListHeader == null || context == null) {
+            return;
         }
+        mListHeader.removeAllViews();
+        final int side = ZeroOneUi.dp(context, 12f);
+        mListHeader.setPadding(0, ZeroOneUi.dp(context, 6f), 0, 0);
+        if (mContactPickingMode == MODE_PICK_INITIAL_CONTACT && !mStartingGroup) {
+            final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMargins(side, 0, side, ZeroOneUi.dp(context, 4f));
+            mListHeader.addView(ZeroOneUi.row(context, R.drawable.ic_zo_group,
+                    getString(R.string.zo_msg_new_group),
+                    getString(R.string.zo_msg_new_group_text), null, v -> {
+                        mStartingGroup = true;
+                        updateVisualsForContactPickingMode(false /* animate */);
+                        updateListHeader();
+                    }), params);
+        }
+        final Cursor cursor = mFrequentContacts;
+        if (cursor != null && !cursor.isClosed() && cursor.getCount() > 0) {
+            addHeading(R.string.zo_msg_often_written);
+            for (int i = 0; i < Math.min(FREQUENT_SHOWN, cursor.getCount()); i++) {
+                if (!cursor.moveToPosition(i)) {
+                    break;
+                }
+                final ContactListItemView view = (ContactListItemView) getLayoutInflater().inflate(
+                        R.layout.contact_list_item_view, mListHeader, false);
+                view.bind(cursor, this, false /* shouldShowAlphabetHeader */, null);
+                mListHeader.addView(view);
+            }
+            addHeading(R.string.contact_picker_all_contacts_tab_title);
+        }
+    }
+
+    private void addHeading(final int text) {
+        final View heading = ZeroOneLines.heading(requireContext(), getString(text));
+        final int side = ZeroOneUi.dp(requireContext(), 22f);
+        heading.setPadding(side, heading.getPaddingTop(), side, heading.getPaddingBottom());
+        mListHeader.addView(heading);
     }
 
     @Override // From ContactListItemView.HostInterface
@@ -269,7 +330,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                 mPendingExplodeView = view;
             }
             mRecipientTextView.appendRecipientEntry(item.getRecipientEntry());
-        } else if (mContactPickingMode != MODE_PICK_INITIAL_CONTACT) {
+        } else if (mContactPickingMode != MODE_PICK_INITIAL_CONTACT || mStartingGroup) {
             mRecipientTextView.removeRecipientEntry(item.getRecipientEntry());
         }
     }
@@ -303,7 +364,9 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                             && mode == MODE_PICK_MORE_CONTACTS));
 
             mContactPickingMode = mode;
+            mStartingGroup = false;
             updateVisualsForContactPickingMode(animate);
+            updateListHeader();
         }
     }
 
@@ -333,7 +396,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
             switch (mContactPickingMode) {
                 case MODE_PICK_INITIAL_CONTACT:
                     addMoreParticipantsItem.setVisible(false);
-                    confirmParticipantsItem.setVisible(false);
+                    confirmParticipantsItem.setVisible(mStartingGroup);
                     mCustomHeaderViewPager.setVisibility(View.VISIBLE);
                     mComposeDivider.setVisibility(View.INVISIBLE);
                     mRecipientTextView.setEnabled(true);
@@ -433,7 +496,10 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
     @Override
     public void onContactChipsChanged(final int oldCount, final int newCount) {
         Assert.isTrue(oldCount != newCount);
-        if (mContactPickingMode == MODE_PICK_INITIAL_CONTACT) {
+        if (mContactPickingMode == MODE_PICK_INITIAL_CONTACT && mStartingGroup) {
+            // The chat starts when the user is done choosing.
+            mRecipientTextView.requestFocus();
+        } else if (mContactPickingMode == MODE_PICK_INITIAL_CONTACT) {
             // Initial picking mode. Start a conversation once a recipient has been picked.
             maybeGetOrCreateConversation();
         } else if (mContactPickingMode == MODE_CHIPS_ONLY) {
@@ -478,7 +544,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
 
     private void invalidateContactLists() {
         mAllContactsListViewHolder.invalidateList();
-        mFrequentContactsListViewHolder.invalidateList();
+        updateListHeader();
     }
 
     /**
@@ -514,8 +580,6 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
      */
     private void toggleContactListItemsVisibilityForPendingTransition(final boolean show) {
         mAllContactsListViewHolder.toggleVisibilityForPendingTransition(show, mPendingExplodeView);
-        mFrequentContactsListViewHolder.toggleVisibilityForPendingTransition(show,
-                mPendingExplodeView);
     }
 
     private void showHideContactPagerWithAnimation(final boolean show) {
@@ -547,8 +611,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         // etc. will take the spot of the action bar.
         actionBar.hide();
         UiUtils.setStatusBarColor(getActivity(),
-                getResources().getColor(R.color.compose_notification_bar_background,
-                        getActivity().getTheme()));
+                ZeroOneMessagingStyleEngine.getCanvasColor(getActivity()));
     }
 
     private GetOrCreateConversationActionMonitor mMonitor;

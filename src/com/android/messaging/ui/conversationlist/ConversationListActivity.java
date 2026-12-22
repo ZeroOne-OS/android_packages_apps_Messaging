@@ -18,17 +18,12 @@
 package com.android.messaging.ui.conversationlist;
 
 import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.MotionEvent;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 
 import com.android.messaging.R;
-import com.android.messaging.ui.UIIntents;
 import com.android.messaging.util.Trace;
 import com.android.messaging.zeroone.ZeroOneMessagingPrefs;
 import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
@@ -39,7 +34,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
 
     private String mAppliedUiStyle;
     private boolean mAppliedAmoledDark;
-    private ZeroOneTabSwipe mCategorySwipe;
+    private ZeroOneTabSwipe mPageSwipe;
     private float mSwipeDownX;
     private float mSwipeDownY;
 
@@ -57,16 +52,16 @@ public class ConversationListActivity extends AbstractConversationListActivity {
                 .beginTransaction()
                 .add(android.R.id.content, mConversationListFragment)
                 .commit();
-        mCategorySwipe = new ZeroOneTabSwipe(this, new ZeroOneTabSwipe.Callback() {
+        mPageSwipe = new ZeroOneTabSwipe(this, new ZeroOneTabSwipe.Callback() {
             @Override
             public boolean isSwipeEnabled() {
-                return canSwipeCategories();
+                return canSwipePages();
             }
 
             @Override
             public boolean onSwipe(int direction) {
                 return mConversationListFragment != null
-                        && mConversationListFragment.selectAdjacentCategory(direction);
+                        && mConversationListFragment.selectAdjacentPage(direction);
             }
         });
         Trace.endSection();
@@ -74,8 +69,8 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     }
 
     /**
-     * A sideways swipe outside the conversation rows moves between the category chips. On a
-     * row, the swipe is left to swipe-to-archive.
+     * A sideways swipe outside the conversation rows moves between the pages. On a row, the swipe
+     * belongs to the chat.
      */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -83,17 +78,17 @@ public class ConversationListActivity extends AbstractConversationListActivity {
             mSwipeDownX = ev.getRawX();
             mSwipeDownY = ev.getRawY();
         }
-        if (mCategorySwipe != null && mCategorySwipe.onDispatchTouchEvent(ev)) {
+        if (mPageSwipe != null && mPageSwipe.onDispatchTouchEvent(ev)) {
             return true;
         }
         return super.dispatchTouchEvent(ev);
     }
 
-    private boolean canSwipeCategories() {
+    private boolean canSwipePages() {
         try {
             return !isFinishing() && !isDestroyed()
                     && mConversationListFragment != null
-                    && mConversationListFragment.canSwipeCategoriesAt(mSwipeDownX, mSwipeDownY);
+                    && mConversationListFragment.canSwipePagesAt(mSwipeDownX, mSwipeDownY);
         } catch (RuntimeException e) {
             return false;
         }
@@ -102,14 +97,8 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     @Override
     protected void updateActionBar(final ActionBar actionBar) {
         actionBar.setTitle(getString(R.string.app_name));
-        actionBar.setDisplayShowTitleEnabled(true);
-        actionBar.setDisplayHomeAsUpEnabled(false);
-        actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
-        actionBar.setElevation(0f);
-        actionBar.setBackgroundDrawable(new ColorDrawable(
-                ZeroOneMessagingStyleEngine.getCanvasColor(this)));
-        actionBar.hide();
         super.updateActionBar(actionBar);
+        actionBar.hide();
     }
 
     @Override
@@ -123,73 +112,11 @@ public class ConversationListActivity extends AbstractConversationListActivity {
             recreate();
             return;
         }
-        // Invalidate the menu as items that are based on settings may have changed
-        // while not in the app (e.g. Talkback enabled/disable affects new conversation
-        // button)
-        supportInvalidateOptionsMenu();
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (isInConversationListSelectMode()) {
-            exitMultiSelectState();
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(final Menu menu) {
-        if (super.onCreateOptionsMenu(menu)) {
-            return true;
-        }
-        getMenuInflater().inflate(R.menu.conversation_list_fragment_menu, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull final MenuItem menuItem) {
-        int itemId = menuItem.getItemId();
-        if (itemId == R.id.action_start_new_conversation) {
-            onActionBarStartNewConversation();
-            return true;
-        } else if (itemId == R.id.action_settings) {
-            onActionBarSettings();
-            return true;
-        } else if (itemId == R.id.action_show_archived) {
-            onActionBarArchived();
-            return true;
-        } else if (itemId == R.id.action_show_blocked_contacts) {
-            onActionBarBlockedParticipants();
-            return true;
-        }
-        return super.onOptionsItemSelected(menuItem);
-    }
-
-    @Override
-    public void onActionBarHome() {
-        exitMultiSelectState();
-    }
-
-    public void onActionBarStartNewConversation() {
-        UIIntents.get().launchCreateNewConversationActivity(this, null);
-    }
-
-    public void onActionBarSettings() {
-        UIIntents.get().launchSettingsActivity(this);
-    }
-
-    public void onActionBarBlockedParticipants() {
-        UIIntents.get().launchBlockedParticipantsActivity(this);
-    }
-
-    public void onActionBarArchived() {
-        UIIntents.get().launchArchivedConversationsActivity(this);
     }
 
     @Override
     public boolean isSwipeAnimatable() {
-        return !isInConversationListSelectMode();
+        return !isSelectionMode();
     }
 
     @Override

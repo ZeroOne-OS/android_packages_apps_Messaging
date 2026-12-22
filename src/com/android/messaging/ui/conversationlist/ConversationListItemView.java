@@ -16,10 +16,11 @@
  */
 package com.android.messaging.ui.conversationlist;
 
+import android.animation.ObjectAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -37,7 +38,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.text.BidiFormatter;
 import androidx.core.text.TextDirectionHeuristicsCompat;
 
@@ -45,6 +45,7 @@ import com.android.messaging.Factory;
 import com.android.messaging.R;
 import com.android.messaging.datamodel.MessagingContentProvider;
 import com.android.messaging.datamodel.action.MarkAsReadAction;
+import com.android.messaging.datamodel.action.MarkAsUnreadAction;
 import com.android.messaging.datamodel.action.UpdateConversationArchiveStatusAction;
 import com.android.messaging.datamodel.data.ConversationListItemData;
 import com.android.messaging.datamodel.data.MessageData;
@@ -66,6 +67,7 @@ import com.android.messaging.zeroone.ZeroOneMessagingStyleEngine;
 import com.android.messaging.zeroone.ZeroOneOtpDetector;
 
 import org.lineageos.messaging.util.PrefsUtils;
+import org.zeroone.support.appstyle.ZeroOneUi;
 
 import java.util.List;
 
@@ -74,8 +76,7 @@ import java.util.List;
  */
 public class ConversationListItemView extends FrameLayout implements OnClickListener,
         OnLongClickListener, OnLayoutChangeListener {
-    static final int UNREAD_SNIPPET_LINE_COUNT = 3;
-    static final int NO_UNREAD_SNIPPET_LINE_COUNT = 1;
+    static final int SNIPPET_LINE_COUNT = 1;
     private int mListItemReadColor;
     private int mListItemUnreadColor;
     private Typeface mListItemReadTypeface;
@@ -93,6 +94,8 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 final Uri photosUri);
         void startFullScreenVideoViewer(final Uri videoUri);
         boolean isSelectionMode();
+        /** What the undo bar has to stay above, or null for the bottom of the screen. */
+        View getSnackBarAnchor();
     }
 
     private final OnClickListener fullScreenPreviewClickListener = new OnClickListener() {
@@ -133,13 +136,17 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
     private ContactIconView mContactIconView;
     private ImageView mContactCheckmarkView;
     private ImageView mFailedStatusIconView;
-    private ImageView mCrossSwipeArchiveLeftImageView;
-    private ImageView mCrossSwipeArchiveRightImageView;
+    private TextView mSwipeRightView;
+    private TextView mSwipeLeftView;
     private AsyncImageView mImagePreviewView;
     private AudioAttachmentView mAudioAttachmentView;
-    private TextView mZeroOneOtpChip;
-    private TextView mZeroOneBadge;
+    private TextView mActionView;
+    private View mUnreadView;
+    private ImageView mPinView;
     private HostInterface mHostInterface;
+    private boolean mSwipesRight;
+    /** Why the last message did not go out or come in, or 0. */
+    private int mFailureText;
 
     public ConversationListItemView(final Context context, final AttributeSet attrs) {
         super(context, attrs);
@@ -161,12 +168,13 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mContactIconView = findViewById(R.id.conversation_icon);
         mContactCheckmarkView = findViewById(R.id.conversation_checkmark);
         mFailedStatusIconView = findViewById(R.id.conversation_failed_status_icon);
-        mCrossSwipeArchiveLeftImageView = findViewById(R.id.crossSwipeArchiveIconLeft);
-        mCrossSwipeArchiveRightImageView = findViewById(R.id.crossSwipeArchiveIconRight);
+        mSwipeRightView = findViewById(R.id.zo_swipe_right);
+        mSwipeLeftView = findViewById(R.id.zo_swipe_left);
         mImagePreviewView = findViewById(R.id.conversation_image_preview);
         mAudioAttachmentView = findViewById(R.id.audio_attachment_view);
-        mZeroOneOtpChip = findViewById(R.id.zo_conv_otp_chip);
-        mZeroOneBadge = findViewById(R.id.zo_conv_badge);
+        mActionView = findViewById(R.id.zo_conv_action);
+        mUnreadView = findViewById(R.id.zo_conv_unread);
+        mPinView = findViewById(R.id.zo_conv_pin);
         mConversationNameView.addOnLayoutChangeListener(this);
         mSnippetTextView.addOnLayoutChangeListener(this);
 
@@ -263,7 +271,8 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
     }
 
     private void setSnippet() {
-        mSnippetTextView.setText(getSnippetText());
+        mSnippetTextView.setText(mFailureText != 0
+                ? getResources().getString(mFailureText) : getSnippetText());
     }
 
     // Resource Ids of content descriptions prefixes for different message status.
@@ -390,26 +399,33 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         final Resources resources = getContext().getResources();
 
         int color;
-        final int maxLines;
         final Typeface typeface;
         final int typefaceStyle = mData.getShowDraft() ? Typeface.ITALIC : Typeface.NORMAL;
         final String snippetText = getSnippetText();
 
         if (mData.getIsRead() || mData.getShowDraft()) {
-            maxLines = TextUtils.isEmpty(snippetText) ? 0 : NO_UNREAD_SNIPPET_LINE_COUNT;
             color = mListItemReadColor;
             typeface = mListItemReadTypeface;
         } else {
-            maxLines = TextUtils.isEmpty(snippetText) ? 0 : UNREAD_SNIPPET_LINE_COUNT;
             color = mListItemUnreadColor;
             typeface = mListItemUnreadTypeface;
         }
 
-        mSnippetTextView.setMaxLines(maxLines);
+        mSnippetTextView.setMaxLines(
+                TextUtils.isEmpty(snippetText) && !mData.getIsFailedStatus() ? 0 : SNIPPET_LINE_COUNT);
         mSnippetTextView.setTextColor(color);
         mSnippetTextView.setTypeface(typeface, typefaceStyle);
         mSubjectTextView.setTextColor(color);
         mSubjectTextView.setTypeface(typeface, typefaceStyle);
+
+        final boolean isDefaultSmsApp = PhoneUtils.getDefault().isDefaultSmsApp();
+        // don't show the error state unless we're the default sms app
+        final boolean isFailed = mData.getIsFailedStatus() && isDefaultSmsApp;
+        // It takes the place of the message: too long for the end of the row, and more useful
+        mFailureText = !isFailed ? 0 : mData.getIsMessageTypeOutgoing()
+                ? MmsUtils.mapRawStatusToErrorResourceId(
+                        mData.getMessageStatus(), mData.getMessageRawTelephonyStatus())
+                : R.string.message_status_download_failed;
 
         setSnippet();
         setConversationName();
@@ -418,43 +434,23 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         setContentDescription(buildContentDescription(resources, mData,
                 mConversationNameView.getPaint()));
 
-        final boolean isDefaultSmsApp = PhoneUtils.getDefault().isDefaultSmsApp();
-        // don't show the error state unless we're the default sms app
-        if (mData.getIsFailedStatus() && isDefaultSmsApp) {
-            mTimestampTextView.setTextColor(resources.getColor(R.color.conversation_list_error,
-                    getContext().getTheme()));
-            mTimestampTextView.setTypeface(mListItemReadTypeface, typefaceStyle);
-            int failureMessageId = R.string.message_status_download_failed;
-            if (mData.getIsMessageTypeOutgoing()) {
-                failureMessageId = MmsUtils.mapRawStatusToErrorResourceId(mData.getMessageStatus(),
-                        mData.getMessageRawTelephonyStatus());
-            }
-            mTimestampTextView.setText(resources.getString(failureMessageId));
-        } else if (mData.getShowDraft()
+        mTimestampTextView.setTypeface(mListItemReadTypeface, typefaceStyle);
+        if (mData.getShowDraft()
                 || mData.getMessageStatus() == MessageData.BUGLE_STATUS_OUTGOING_DRAFT
                 // also check for unknown status which we get because sometimes the conversation
                 // row is left with a latest_message_id of a no longer existing message and
                 // therefore the join values come back as null (or in this case zero).
                 || mData.getMessageStatus() == MessageData.BUGLE_STATUS_UNKNOWN) {
-            mTimestampTextView.setTextColor(mListItemReadColor);
-            mTimestampTextView.setTypeface(mListItemReadTypeface, typefaceStyle);
-            mTimestampTextView.setText(resources.getString(
-                    R.string.conversation_list_item_view_draft_message));
-         } else {
-            mTimestampTextView.setTextColor(mListItemReadColor);
-            mTimestampTextView.setTypeface(mListItemReadTypeface, typefaceStyle);
-            final String formattedTimestamp = mData.getFormattedTimestamp();
-            if (mData.getIsSendRequested()) {
-                mTimestampTextView.setText(R.string.message_status_sending);
-            } else {
-                mTimestampTextView.setText(formattedTimestamp);
-            }
+            mTimestampTextView.setText(R.string.conversation_list_item_view_draft_message);
+        } else if (mData.getIsSendRequested()) {
+            mTimestampTextView.setText(R.string.message_status_sending);
+        } else {
+            mTimestampTextView.setText(mData.getFormattedTimestamp());
         }
 
         final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         setSelected(isSelected);
 
-        // ZeroOne Phone/Messages 2.0 dual-variant card styling, smart badges & 1-tap OTP chip
         final Context ctx = getContext();
         final boolean isUnread = !mData.getIsRead() && !mData.getShowDraft();
         mSwipeableContent.setBackground(
@@ -464,7 +460,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 ZeroOneMessagingStyleEngine.dp(
                         ctx, ZeroOneMessagingStyleEngine.isSoftDepth(ctx)
                                 ? (isUnread ? 4f : 2.5f) : 0f));
-        mCrossSwipeBackground.setBackgroundColor(ZeroOneMessagingStyleEngine.getCanvasColor(ctx));
         mConversationNameView.setTextColor(
                 isSelected
                         ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
@@ -472,71 +467,23 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mSnippetTextView.setTextColor(
                 isSelected
                         ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
-                        : (isUnread
+                        : isFailed ? ZeroOneMessagingStyleEngine.getDangerText(ctx) : (isUnread
                                 ? ZeroOneMessagingStyleEngine.getTextPrimary(ctx)
                                 : ZeroOneMessagingStyleEngine.getTextSecondary(ctx)));
         mTimestampTextView.setTextColor(
-                isUnread
-                        ? ZeroOneMessagingStyleEngine.getPrimary(ctx)
+                isSelected
+                        ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
                         : ZeroOneMessagingStyleEngine.getTextSecondary(ctx));
 
-        if (mZeroOneBadge != null) {
-            boolean isPinned = ZeroOneMessagingPrefs.isConversationPinned(
-                    ctx, mData.getConversationId());
-            boolean isSpam = !isPinned
-                    && ZeroOneOtpDetector.isSuspectedSpam(ctx, mData.getName(), snippetText);
-            if (isPinned) {
-                mZeroOneBadge.setText(R.string.zo_msg_pin_badge);
-                mZeroOneBadge.setTextColor(ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx));
-                mZeroOneBadge.setBackground(
-                        ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
-                mZeroOneBadge.setVisibility(VISIBLE);
-            } else if (isSpam) {
-                mZeroOneBadge.setText(R.string.zo_msg_spam_badge);
-                mZeroOneBadge.setTextColor(ZeroOneMessagingStyleEngine.getDangerText(ctx));
-                mZeroOneBadge.setBackground(
-                        ZeroOneMessagingStyleEngine.createSpamBadgeBackground(ctx));
-                mZeroOneBadge.setVisibility(VISIBLE);
-            } else {
-                mZeroOneBadge.setVisibility(GONE);
-            }
-        }
-
-        if (mZeroOneOtpChip != null) {
-            ZeroOneOtpDetector.SmartAction action = ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx)
-                    ? ZeroOneOtpDetector.extractSmartAction(snippetText)
-                    : null;
-            if (action != null) {
-                final ZeroOneOtpDetector.SmartAction smartAction = action;
-                final String convId = mData.getConversationId();
-                int labelRes;
-                if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP) {
-                    labelRes = R.string.zo_msg_copy_otp_chip;
-                } else if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_TRACKING) {
-                    labelRes = R.string.zo_msg_copy_tracking_chip;
-                } else {
-                    labelRes = R.string.zo_msg_copy_booking_chip;
-                }
-                mZeroOneOtpChip.setText(ctx.getString(labelRes, smartAction.code));
-                mZeroOneOtpChip.setTextColor(
-                        ZeroOneMessagingStyleEngine.getOnTertiaryContainer(ctx));
-                mZeroOneOtpChip.setBackground(
-                        ZeroOneMessagingStyleEngine.createOtpPillBackground(ctx));
-                mZeroOneOtpChip.setOnClickListener(v -> {
-                    ZeroOneMessagingStyleEngine.animateBounce(v);
-                    ZeroOneOtpDetector.copySmartCodeToClipboard(ctx, smartAction);
-                    if (smartAction.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP
-                            && !TextUtils.isEmpty(convId)
-                            && !mData.getIsRead()) {
-                        MarkAsReadAction.markAsRead(convId);
-                    }
-                });
-                mZeroOneOtpChip.setVisibility(VISIBLE);
-            } else {
-                mZeroOneOtpChip.setOnClickListener(null);
-                mZeroOneOtpChip.setVisibility(GONE);
-            }
-        }
+        mPinView.setVisibility(ZeroOneMessagingPrefs.isConversationPinned(
+                ctx, mData.getConversationId()) ? VISIBLE : GONE);
+        mPinView.setImageTintList(ColorStateList.valueOf(isSelected
+                ? ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx)
+                : ZeroOneMessagingStyleEngine.getTextSecondary(ctx)));
+        mUnreadView.setVisibility(isUnread ? VISIBLE : GONE);
+        mUnreadView.setBackground(ZeroOneUi.shape(ZeroOneMessagingStyleEngine.getPrimary(ctx),
+                ZeroOneMessagingStyleEngine.dp(ctx, 5f)));
+        bindAction(ctx, snippetText, isUnread);
         Uri iconUri = null;
         int contactIconVisibility = GONE;
         int checkmarkVisiblity = GONE;
@@ -602,16 +549,77 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mAudioAttachmentView.setOnLongClickListener(this);
         mAudioAttachmentView.setVisibility(audioPreviewVisiblity);
 
-        Drawable archiveDrawable = ResourcesCompat.getDrawable(
-                getResources(), R.drawable.ic_archive_small_dark, getContext().getTheme());
-        if (PrefsUtils.isSwipeRightToDeleteEnabled()) {
-            mCrossSwipeArchiveLeftImageView.setImageDrawable(ResourcesCompat.getDrawable(
-                    getResources(), R.drawable.ic_delete_small_dark, getContext().getTheme()));
-            mCrossSwipeArchiveRightImageView.setImageDrawable(archiveDrawable);
-        } else {
-            mCrossSwipeArchiveLeftImageView.setImageDrawable(archiveDrawable);
-            mCrossSwipeArchiveRightImageView.setImageDrawable(archiveDrawable);
+        final boolean deletes = !mData.getIsArchived() && PrefsUtils.isSwipeRightToDeleteEnabled();
+        bindSwipe(ctx, mSwipeRightView, true,
+                deletes ? R.drawable.ic_zo_delete
+                        : mData.getIsArchived() ? R.drawable.ic_zo_unarchive
+                                : R.drawable.ic_zo_archive,
+                deletes ? R.string.action_delete
+                        : mData.getIsArchived() ? R.string.zo_msg_put_back
+                                : R.string.action_archive);
+        bindSwipe(ctx, mSwipeLeftView, false,
+                mData.getIsRead() ? R.drawable.ic_zo_mark_unread : R.drawable.ic_zo_mark_read,
+                mData.getIsRead() ? R.string.zo_msg_filter_unread : R.string.zo_msg_read);
+    }
+
+    /** The button at the end of the row: copies a code, or puts an archived chat back. */
+    private void bindAction(final Context ctx, final String snippetText, final boolean isUnread) {
+        final ZeroOneOtpDetector.SmartAction code =
+                !mData.getIsArchived() && !mData.getShowDraft() && !mData.getIsMessageTypeOutgoing()
+                        && ZeroOneMessagingPrefs.isOtpDetectionEnabled(ctx)
+                                ? ZeroOneOtpDetector.extractSmartAction(snippetText) : null;
+        if (mHostInterface.isSelectionMode() || (code == null && !mData.getIsArchived())) {
+            mActionView.setVisibility(GONE);
+            mActionView.setOnClickListener(null);
+            mTimestampTextView.setVisibility(VISIBLE);
+            return;
         }
+        mActionView.setVisibility(VISIBLE);
+        mTimestampTextView.setVisibility(GONE);
+        final int color = ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx);
+        mActionView.setTextColor(color);
+        mActionView.setBackground(
+                ZeroOneMessagingStyleEngine.createHeaderPillBackground(ctx, true));
+        final String conversationId = mData.getConversationId();
+        if (code == null) {
+            mActionView.setText(R.string.zo_msg_put_back);
+            mActionView.setContentDescription(null);
+            mActionView.setCompoundDrawablesRelative(null, null, null, null);
+            mActionView.setOnClickListener(v -> archive(conversationId, false));
+            return;
+        }
+        mActionView.setText(code.code);
+        mActionView.setContentDescription(ctx.getString(R.string.zo_msg_copy_otp_action, code.code));
+        mActionView.setCompoundDrawablesRelative(
+                icon(ctx, R.drawable.ic_zo_copy, color, 18f), null, null, null);
+        mActionView.setOnClickListener(v -> {
+            ZeroOneMessagingStyleEngine.animateBounce(v);
+            ZeroOneOtpDetector.copySmartCodeToClipboard(ctx, code);
+            if (code.type == ZeroOneOtpDetector.SmartAction.TYPE_OTP && isUnread) {
+                MarkAsReadAction.markAsRead(conversationId);
+            }
+        });
+    }
+
+    private static Drawable icon(final Context ctx, final int res, final int color,
+            final float sizeDp) {
+        final Drawable icon = ctx.getDrawable(res).mutate();
+        final int size = ZeroOneMessagingStyleEngine.dpInt(ctx, sizeDp);
+        icon.setBounds(0, 0, size, size);
+        icon.setTint(color);
+        return icon;
+    }
+
+    private static void bindSwipe(final Context ctx, final TextView view, final boolean right,
+            final int iconRes, final int textRes) {
+        final int color = right && textRes == R.string.action_delete
+                ? ZeroOneMessagingStyleEngine.getDangerText(ctx)
+                : ZeroOneMessagingStyleEngine.getOnPrimaryContainer(ctx);
+        final Drawable icon = icon(ctx, iconRes, color, 24f);
+        view.setText(textRes);
+        view.setTextColor(color);
+        // By side of the screen, as the swipe goes, whatever way the language is written
+        view.setCompoundDrawables(right ? icon : null, null, right ? null : icon, null);
     }
 
     public boolean isSwipeAnimatable() {
@@ -624,41 +632,67 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
 
     public void setSwipeTranslationX(final float translationX) {
         mSwipeableContainer.setTranslationX(translationX);
-        if (translationX == 0) {
-            mCrossSwipeBackground.setVisibility(View.GONE);
-            mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
-            mCrossSwipeArchiveRightImageView.setVisibility(GONE);
-
-            mSwipeableContainer.setBackgroundColor(Color.TRANSPARENT);
-        } else {
-            mCrossSwipeBackground.setVisibility(View.VISIBLE);
-            if (translationX > 0) {
-                mCrossSwipeArchiveLeftImageView.setVisibility(VISIBLE);
-                mCrossSwipeArchiveRightImageView.setVisibility(GONE);
-            } else {
-                mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
-                mCrossSwipeArchiveRightImageView.setVisibility(VISIBLE);
-            }
-            mSwipeableContainer.setBackgroundResource(R.color.window_background);
+        final boolean right = translationX > 0;
+        mCrossSwipeBackground.setVisibility(translationX == 0 ? View.GONE : View.VISIBLE);
+        mSwipeRightView.setVisibility(translationX > 0 ? VISIBLE : GONE);
+        mSwipeLeftView.setVisibility(translationX < 0 ? VISIBLE : GONE);
+        if (translationX != 0 && (mCrossSwipeBackground.getBackground() == null
+                || mSwipesRight != right)) {
+            mSwipesRight = right;
+            final Context ctx = getContext();
+            final boolean deletes = right && !mData.getIsArchived()
+                    && PrefsUtils.isSwipeRightToDeleteEnabled();
+            mCrossSwipeBackground.setBackground(ZeroOneUi.shape(
+                    deletes ? ZeroOneMessagingStyleEngine.getDangerContainer(ctx)
+                            : ZeroOneMessagingStyleEngine.getPrimaryContainer(ctx),
+                    ZeroOneMessagingStyleEngine.dp(ctx, 24f)));
         }
     }
 
     public void onSwipeComplete(int swipeDirection) {
         final String conversationId = mData.getConversationId();
-        if (PrefsUtils.isSwipeRightToDeleteEnabled()
-                && swipeDirection == ConversationListSwipeHelper.SWIPE_DIRECTION_RIGHT) {
+        if (swipeDirection == ConversationListSwipeHelper.SWIPE_DIRECTION_LEFT) {
+            if (mData.getIsRead()) {
+                MarkAsUnreadAction.markAsUnread(conversationId);
+            } else {
+                MarkAsReadAction.markAsRead(conversationId);
+            }
+            // The chat stays where it is, so the row comes back
+            postDelayed(() -> {
+                if (conversationId.equals(mData.getConversationId())) {
+                    ObjectAnimator.ofFloat(this, "swipeTranslationX", 0f).setDuration(180).start();
+                } else {
+                    setSwipeTranslationX(0f);
+                }
+            }, getResources().getInteger(R.integer.swipe_duration_ms) + 20L);
+            return;
+        }
+        if (!mData.getIsArchived() && PrefsUtils.isSwipeRightToDeleteEnabled()) {
             mData.deleteConversation();
             UiUtils.showSnackBar(getContext(), getRootView(),
                     getResources().getString(R.string.conversation_deleted));
             return;
         }
-        UpdateConversationArchiveStatusAction.archiveConversation(conversationId);
-        final Runnable undoRunnable = () ->
-                UpdateConversationArchiveStatusAction.unarchiveConversation(conversationId);
-        final String message = getResources().getString(R.string.archived_toast_message, 1);
-        UiUtils.showSnackBar(getContext(), getRootView(), message, undoRunnable,
-                SnackBar.Action.SNACK_BAR_UNDO,
-                mHostInterface.getSnackBarInteractions());
+        archive(conversationId, !mData.getIsArchived());
+    }
+
+    private void archive(final String conversationId, final boolean archive) {
+        setArchived(conversationId, archive);
+        final View anchor = mHostInterface.getSnackBarAnchor();
+        UiUtils.showSnackBarWithCustomAction(getContext(), getRootView(),
+                getResources().getString(archive
+                        ? R.string.archived_toast_message : R.string.unarchived_toast_message, 1),
+                SnackBar.Action.createUndoAction(() -> setArchived(conversationId, !archive)),
+                mHostInterface.getSnackBarInteractions(),
+                anchor == null ? null : SnackBar.Placement.above(anchor));
+    }
+
+    private static void setArchived(final String conversationId, final boolean archive) {
+        if (archive) {
+            UpdateConversationArchiveStatusAction.archiveConversation(conversationId);
+        } else {
+            UpdateConversationArchiveStatusAction.unarchiveConversation(conversationId);
+        }
     }
 
     private void setShortAndLongClickable(final boolean clickable) {
@@ -754,6 +788,14 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 snippetText = resources.getString(R.string.conversation_list_snippet_video);
             } else if (ContentType.isVCardType(previewContentType)) {
                 snippetText = resources.getString(R.string.conversation_list_snippet_vcard);
+            }
+        }
+        if (!TextUtils.isEmpty(snippetText) && !mData.getShowDraft()) {
+            if (mData.getIsMessageTypeOutgoing()) {
+                return getResources().getString(R.string.zo_msg_you_wrote, snippetText);
+            }
+            if (mData.getIsGroup() && !TextUtils.isEmpty(mData.getSnippetSenderName())) {
+                return mData.getSnippetSenderName() + ": " + snippetText;
             }
         }
         return snippetText;

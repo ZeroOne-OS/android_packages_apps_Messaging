@@ -17,19 +17,12 @@
 
 package com.android.messaging.ui;
 
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.view.ActionMode;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.android.messaging.R;
 import com.android.messaging.util.BugleActivityUtil;
 import com.android.messaging.util.ImeUtil;
 import com.android.messaging.util.LogUtil;
@@ -50,13 +43,6 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
     // Tracks the soft keyboard display state
     private boolean mImeOpen;
-
-    // The ActionMode that represents the modal contextual action bar, using our own implementation
-    // rather than the built in contextual action bar to reduce jank
-    private CustomActionMode mActionMode;
-
-    // The menu for the action bar
-    private Menu mActionBarMenu;
 
     // Used to determine if a onDisplayHeightChanged was due to the IME opening or rotation of the
     // device
@@ -166,70 +152,6 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         return mImeOpen;
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(final Menu menu) {
-        mActionBarMenu = menu;
-        if (mActionMode != null &&
-                mActionMode.getCallback().onCreateActionMode(mActionMode, menu)) {
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean onPrepareOptionsMenu(final Menu menu) {
-        mActionBarMenu = menu;
-        if (mActionMode != null &&
-                mActionMode.getCallback().onPrepareActionMode(mActionMode, menu)) {
-            return true;
-        }
-        return super.onPrepareOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull final MenuItem menuItem) {
-        if (mActionMode != null &&
-                mActionMode.getCallback().onActionItemClicked(mActionMode, menuItem)) {
-            return true;
-        }
-
-        if (menuItem.getItemId() == android.R.id.home) {
-            if (mActionMode != null) {
-                dismissActionMode();
-                return true;
-            }
-        }
-        return super.onOptionsItemSelected(menuItem);
-    }
-
-    @Override
-    public ActionMode startActionMode(final ActionMode.Callback callback) {
-        mActionMode = new CustomActionMode(callback);
-        supportInvalidateOptionsMenu();
-        invalidateActionBar();
-        return mActionMode;
-    }
-
-    public void dismissActionMode() {
-        if (mActionMode != null) {
-            mActionMode.finish();
-            mActionMode = null;
-            invalidateActionBar();
-        }
-    }
-
-    public ActionMode getActionMode() {
-        return mActionMode;
-    }
-
-    protected ActionMode.Callback getActionModeCallback() {
-        if (mActionMode == null) {
-            return null;
-        }
-
-        return mActionMode.getCallback();
-    }
-
     /**
      * Receives and handles action bar invalidation request from sub-components of this activity.
      *
@@ -242,109 +164,11 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
      * action bar and delegate the updating of the action bar to that component</p>
      */
     public final void invalidateActionBar() {
-        if (mActionMode != null) {
-            mActionMode.updateActionBar(getSupportActionBar());
-        } else {
-            updateActionBar(getSupportActionBar());
-        }
+        updateActionBar(getSupportActionBar());
     }
 
     protected void updateActionBar(final ActionBar actionBar) {
         actionBar.setHomeAsUpIndicator(null);
         ZeroOneMessagingStyleEngine.styleActionBar(this, actionBar);
-    }
-
-    /**
-     * Custom ActionMode implementation which allows us to just replace the contents of the main
-     * action bar rather than overlay over it
-     */
-    private class CustomActionMode extends ActionMode {
-        private CharSequence mTitle;
-        private CharSequence mSubtitle;
-        private View mCustomView;
-        private final Callback mCallback;
-
-        public CustomActionMode(final Callback callback) {
-            mCallback = callback;
-        }
-
-        @Override
-        public void setTitle(final CharSequence title) {
-            mTitle = title;
-        }
-
-        @Override
-        public void setTitle(final int resId) {
-            mTitle = getResources().getString(resId);
-        }
-
-        @Override
-        public void setSubtitle(final CharSequence subtitle) {
-            mSubtitle = subtitle;
-        }
-
-        @Override
-        public void setSubtitle(final int resId) {
-            mSubtitle = getResources().getString(resId);
-        }
-
-        @Override
-        public void setCustomView(final View view) {
-            mCustomView = view;
-        }
-
-        @Override
-        public void invalidate() {
-            invalidateActionBar();
-        }
-
-        @Override
-        public void finish() {
-            mActionMode = null;
-            mCallback.onDestroyActionMode(this);
-            supportInvalidateOptionsMenu();
-            invalidateActionBar();
-        }
-
-        @Override
-        public Menu getMenu() {
-            return mActionBarMenu;
-        }
-
-        @Override
-        public CharSequence getTitle() {
-            return mTitle;
-        }
-
-        @Override
-        public CharSequence getSubtitle() {
-            return mSubtitle;
-        }
-
-        @Override
-        public View getCustomView() {
-            return mCustomView;
-        }
-
-        @Override
-        public MenuInflater getMenuInflater() {
-            return BugleActionBarActivity.this.getMenuInflater();
-        }
-
-        public Callback getCallback() {
-            return mCallback;
-        }
-
-        public void updateActionBar(final ActionBar actionBar) {
-            actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP);
-            actionBar.setDisplayShowTitleEnabled(false);
-            actionBar.setDisplayShowCustomEnabled(false);
-            mActionMode.getCallback().onPrepareActionMode(mActionMode, mActionBarMenu);
-            actionBar.setBackgroundDrawable(new ColorDrawable(
-                    ZeroOneMessagingStyleEngine.getSurfaceHigh(BugleActionBarActivity.this)));
-            actionBar.setElevation(0f);
-            actionBar.setHomeAsUpIndicator(R.drawable.ic_cancel_small_light);
-            actionBar.show();
-        }
     }
 }

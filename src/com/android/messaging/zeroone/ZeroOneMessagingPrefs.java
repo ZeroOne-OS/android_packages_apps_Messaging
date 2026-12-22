@@ -45,6 +45,7 @@ public final class ZeroOneMessagingPrefs {
     public static final String KEY_SPAM_KEYWORDS = "zo_msg_spam_keywords";
     private static final String KEY_PINNED_CONVERSATIONS = "zo_msg_pinned_conversations";
     private static final String KEY_LOCKED_CONVERSATIONS = "zo_msg_locked_conversations";
+    private static final String KEY_SAFE_SENDERS = "zo_msg_safe_senders";
     private static final String KEY_STARRED_MESSAGES = "zo_msg_starred_messages";
     private static final String KEY_SCHEDULED_SMS = "zo_msg_scheduled_sms";
 
@@ -251,6 +252,23 @@ public final class ZeroOneMessagingPrefs {
             editor.putString(KEY_SPAM_KEYWORDS, raw.trim());
         }
         editor.apply();
+    }
+
+    /** Numbers the user answered or called safe; their chats are never taken for spam. */
+    @NonNull
+    public static Set<String> getSafeSenders(@NonNull Context context) {
+        Set<String> stored = getPrefs(context).getStringSet(KEY_SAFE_SENDERS, null);
+        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    public static void addSafeSender(@NonNull Context context, @Nullable String number) {
+        if (TextUtils.isEmpty(number)) {
+            return;
+        }
+        Set<String> safe = getSafeSenders(context);
+        if (safe.add(number)) {
+            getPrefs(context).edit().putStringSet(KEY_SAFE_SENDERS, safe).apply();
+        }
     }
 
     @NonNull

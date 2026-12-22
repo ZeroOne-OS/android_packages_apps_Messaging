@@ -37,11 +37,17 @@ public abstract class CustomHeaderPagerListViewHolder extends BasePagerViewHolde
     private final CursorAdapter mListAdapter;
     private boolean mListCursorInitialized;
     private ListView mListView;
+    private View mHeader;
 
     public CustomHeaderPagerListViewHolder(final Context context,
             final CursorAdapter adapter) {
         mContext = context;
         mListAdapter = adapter;
+    }
+
+    /** Puts a view above the contacts, that scrolls with them. */
+    public void setHeader(final View header) {
+        mHeader = header;
     }
 
     @Override
@@ -53,6 +59,9 @@ public abstract class CustomHeaderPagerListViewHolder extends BasePagerViewHolde
                 null /* root */,
                 false /* attachToRoot */);
         final ListView listView = view.findViewById(getListViewResId());
+        if (mHeader != null) {
+            listView.addHeaderView(mHeader, null, false /* isSelectable */);
+        }
         listView.setAdapter(mListAdapter);
         listView.setOnScrollListener(new OnScrollListener() {
             @Override
