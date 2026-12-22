@@ -193,7 +193,7 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         mCustomHeaderViewPager.setViewPagerTabHeight(0);
         final int canvas = ZeroOneMessagingStyleEngine.getCanvasColor(requireContext());
         final int ink = ZeroOneMessagingStyleEngine.getTextPrimary(requireContext());
-        view.setBackgroundColor(canvas);
+        // Not the whole page: once someone is chosen, the chat shows through below the toolbar.
         mCustomHeaderViewPager.setBackgroundColor(canvas);
 
         mToolbar = view.findViewById(R.id.toolbar);

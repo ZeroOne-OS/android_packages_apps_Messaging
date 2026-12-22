@@ -19,6 +19,7 @@ package com.android.messaging.util;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
 
 public class ImeUtil {
@@ -74,7 +75,27 @@ public class ImeUtil {
                 (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (inputMethodManager != null) {
             v.requestFocus();
-            inputMethodManager.showSoftInput(v, 0 /* flags */);
+            if (v.hasWindowFocus() || !v.isAttachedToWindow()) {
+                inputMethodManager.showSoftInput(v, 0 /* flags */);
+                return;
+            }
+            // A page that is still opening is refused the keyboard, so ask when it has the focus.
+            final ViewTreeObserver.OnWindowFocusChangeListener listener =
+                    new ViewTreeObserver.OnWindowFocusChangeListener() {
+                @Override
+                public void onWindowFocusChanged(final boolean hasFocus) {
+                    if (!hasFocus) {
+                        return;
+                    }
+                    v.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                    v.post(() -> {
+                        if (v.isFocused()) {
+                            inputMethodManager.showSoftInput(v, 0 /* flags */);
+                        }
+                    });
+                }
+            };
+            v.getViewTreeObserver().addOnWindowFocusChangeListener(listener);
         }
     }
 
